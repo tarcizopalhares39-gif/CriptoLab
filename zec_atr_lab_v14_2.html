@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a100e">
+<title>ZEC ATR Lab v14.2</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a100e; --surface:#111a16; --surface-2:#16221c; --line:rgba(190,230,205,.09);
+  --text:#e3ece7; --muted:#8a9d94;
+  --up:#8fd6a8; --down:#e88a86; --amber:#e9c46a; --sky:#7cc4d4; --moss:#b6d97a;
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0 auto;max-width:1100px;padding:16px 14px calc(28px + env(safe-area-inset-bottom));
+  color:var(--text);font:14px/1.55 "Avenir Next","Nunito","Segoe UI",system-ui,sans-serif;
+  background:
+    radial-gradient(60% 40% at 8% -5%,rgba(143,214,168,.10),transparent 70%),
+    radial-gradient(50% 35% at 100% 15%,rgba(124,196,212,.07),transparent 70%);
+  background-color:var(--bg);min-height:100vh;
+}
+h1{font-size:26px;font-weight:700;margin:6px 0 2px;letter-spacing:-.3px}
+h1 span{color:var(--up)}
+h2{font-size:15px;font-weight:650;margin:0 0 12px;color:var(--text)}
+.sub{color:var(--muted);font-size:12.5px}
+.box{
+  background:linear-gradient(160deg,var(--surface-2),var(--surface) 60%);
+  border:1px solid var(--line);border-radius:var(--radius) var(--radius) var(--radius) 8px;
+  padding:16px;margin:14px 0;box-shadow:0 18px 40px -24px rgba(0,0,0,.8);
+}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px 4px}
+input,select,button{
+  width:100%;font:inherit;color:var(--text);background:rgba(0,0,0,.28);
+  border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--up);outline-offset:2px}
+button{cursor:pointer;transition:background .2s,border-color .2s,transform .1s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:wait}
+.primary{background:linear-gradient(135deg,#8fd6a8,#6fbf8f);color:#0a1410;font-weight:700;border:0}
+#msg{color:var(--amber);min-height:20px;margin-top:8px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-bottom:12px}
+.card{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:10px 12px}
+.card small{display:block;color:var(--muted);font-size:12px}
+.card b{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.txt p{margin:0 0 8px;color:#cddad3}
+.sc{overflow-x:auto;border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:12px;font-weight:500;position:sticky;top:0;background:var(--surface)}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1}
+tr.best td{background:rgba(143,214,168,.07)}
+.pos{color:var(--up)} .neg{color:var(--down)}
+.tag{background:var(--up);color:#0a1410;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:4px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{width:auto;padding:7px 14px;border-radius:99px}
+.tabs button.on{border-color:var(--up);color:var(--up);background:rgba(143,214,168,.08)}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.chart-head h2{margin:0}
+.tools{display:flex;gap:6px}
+.tools button{width:auto;padding:5px 12px;border-radius:99px;font-size:12.5px}
+.tools button.on{border-color:var(--sky);color:var(--sky)}
+canvas{width:100%;display:block;border-radius:14px}
+#cp{height:340px;touch-action:pan-y;cursor:grab}
+#cp:active{cursor:grabbing}
+#ce{height:240px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:8px;color:var(--muted)}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.ma-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.ma-on{border-color:var(--up);color:var(--up);background:rgba(143,214,168,.08)}
+.mini{width:auto;padding:4px 12px;border-radius:99px;font-size:12px;color:var(--up);border-color:var(--up)}
+#maMsg,#wfMsg{color:var(--amber);min-height:20px;margin-top:8px;font-size:13px}
+#maRes th:first-child,#maRes td:first-child{position:static}
+.live-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px}
+.dot.on{background:var(--up);box-shadow:0 0 0 4px rgba(143,214,168,.15)}
+.row2{margin:10px 0}
+textarea{width:100%;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:var(--text);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:170px;resize:vertical}
+details{margin-top:10px} summary{cursor:pointer;color:var(--sky);font-size:13px}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:8px 0 12px}
+.bar i{display:block;min-width:2px}
+.ai h3{font-size:13px;margin:14px 0 4px;color:var(--sky)}
+.ai ul{margin:0;padding-left:18px;color:#cddad3}
+@media (max-width:600px){input,select,textarea{font-size:16px}}
+</style>
+</head>
+<body>
+<h1><b id="hSym" style="font-weight:700">ZEC</b> <span>ATR</span> Lab</h1>
+<div class="sub" id="subTxt">ZECUSDT perpétuo na Binance Futures, com SuperTrend (ATR 14 × multiplicador) e filtro de tendência EMA × SMA</div>
+
+<section class="box">
+  <div class="controls">
+    <div><label for="sym">Ativo</label><input id="sym" list="symList" value="ZEC" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex.: BTC"></div>
+    <div><label for="mkt">Mercado</label>
+      <select id="mkt"><option value="perp" selected>Perpétuo (Futures)</option><option value="spot">Spot</option></select></div>
+    <div><label for="ini">Início</label><input type="date" id="ini"></div>
+    <div><label for="fim">Fim</label><input type="date" id="fim"></div>
+    <div><label for="tf">Tempo gráfico</label>
+      <select id="tf"><option value="15m">15 minutos</option><option value="1h" selected>1 hora</option><option value="4h">4 horas</option><option value="1d">Diário</option></select></div>
+    <div><label for="dir">Direção</label>
+      <select id="dir"><option value="both">Long + Short</option><option value="long">Só long</option><option value="short">Só short</option></select></div>
+    <div><label for="fee">Taxa por lado (%)</label><input type="number" id="fee" value="0.05" step="0.01" min="0"></div>
+    <div><button id="btnRun" class="primary">Analisar</button></div>
+  </div>
+  <div id="msg" role="status"></div>
+  <datalist id="symList"><option value="BTC"><option value="ETH"><option value="SOL"><option value="BNB"><option value="XRP"><option value="DOGE"><option value="ZEC"><option value="ADA"><option value="AVAX"><option value="LINK"><option value="SUI"><option value="LTC"><option value="TON"><option value="NEAR"><option value="1000PEPE"></datalist>
+  <div class="hint">Digite só a moeda (BTC, ETH…) ou o par completo (BTCUSDT). No spot não existe short: a direção muda para "Só long" e a taxa para 0,1%; você pode ajustar depois. No perpétuo, moedas de preço muito baixo usam prefixo 1000 (ex.: 1000PEPE).</div>
+</section>
+
+<section class="box">
+  <h2>Filtro de médias móveis (como no BotGem)</h2>
+  <div class="sub" style="margin-bottom:10px">EMA acima da SMA libera só LONG; EMA abaixo da SMA libera só SHORT. O sinal do SuperTrend só vira operação quando concorda com a média.</div>
+  <div class="controls">
+    <div><label for="maEma">EMA (períodos)</label><input type="number" id="maEma" value="21" min="2" max="300"></div>
+    <div><label for="maSma">SMA (períodos)</label><input type="number" id="maSma" value="50" min="2" max="300"></div>
+    <div><label for="maHow">Como o filtro age</label>
+      <select id="maHow"><option value="strict">Só opera com SuperTrend e médias de acordo</option><option value="entry" selected>Filtra só a entrada; saída pelo SuperTrend</option></select></div>
+  </div>
+  <div class="ma-actions">
+    <button id="btnMaAdd">Adicionar filtro ao backtest</button>
+    <button id="btnMaSearch" class="primary">Buscar melhores médias</button>
+  </div>
+  <details><summary>Opções da busca</summary>
+    <div class="controls" style="margin-top:8px">
+      <div><label for="maEmaList">EMAs a testar</label><input id="maEmaList" value="9, 12, 21, 34, 50"></div>
+      <div><label for="maSmaList">SMAs a testar</label><input id="maSmaList" value="21, 50, 80, 100, 144, 200"></div>
+      <div><label for="maGoal">Ordenar por</label>
+        <select id="maGoal"><option value="ret">Retorno (%)</option><option value="pf">Fator de lucro</option><option value="ratio">Retorno ÷ drawdown</option></select></div>
+      <div><label for="maMin">Mínimo de operações</label><input type="number" id="maMin" value="5" min="1"></div>
+      <div><label for="maStab">Escolher por</label>
+        <select id="maStab"><option value="peak">Pico (maior resultado)</option><option value="stab">Estabilidade (resultado + vizinhos)</option></select></div>
+    </div>
+    <div class="hint">Em "Estabilidade", a nota é a média entre o resultado do setup e o dos vizinhos (ATR de cima e de baixo, e as médias vizinhas da lista). Cada par EMA × SMA é testado com todos os multiplicadores de ATR, no período, tempo gráfico, direção e taxa escolhidos acima. Os resultados são em %. As listas e opções da busca ficam salvas neste navegador.</div>
+  </details>
+  <div id="maMsg" role="status"></div>
+  <div class="sc"><table id="maRes"></table></div>
+  <div class="txt" id="maTxt" style="margin-top:10px"></div>
+</section>
+
+<section class="box">
+  <h2>Resultado por semana e por mês</h2>
+  <div class="sub" style="margin-bottom:10px">Operações do ATR selecionado (com o filtro ativo), agrupadas pela data em que foram encerradas (UTC). A semana começa na segunda. O retorno é composto dentro de cada período, e as pontas do período carregado podem ser parciais.</div>
+  <div class="txt" id="pdTxt"></div>
+  <div class="sub" style="margin:10px 0 6px">Por semana (início na segunda)</div>
+  <div class="sc"><table id="pdWeek"></table></div>
+  <div class="sub" style="margin:10px 0 6px">Por mês</div>
+  <div class="sc"><table id="pdMonth"></table></div>
+</section>
+
+<section class="box">
+  <h2>Índice de perda</h2>
+  <div class="sub" style="margin-bottom:10px">Mostra o tamanho das perdas de cada ATR (com o filtro de médias que estiver ativo). <b>Índice</b> = média das últimas N perdas ÷ perda média de referência: 1× é normal, 2× ou mais é sinal de descalibragem.</div>
+  <div class="controls">
+    <div><label for="lsN">Últimas N perdas</label><input type="number" id="lsN" value="5" min="1"></div>
+    <div><label for="lsSeq">Alerta: perdas seguidas</label><input type="number" id="lsSeq" value="4" min="2"></div>
+    <div><label for="lsRef">Referência (% de perda)</label><input type="number" id="lsRef" placeholder="auto" step="0.1" min="0"></div>
+  </div>
+  <div class="sc"><table id="lsRes"></table></div>
+  <div class="txt" id="lsTxt" style="margin-top:10px"></div>
+  <div class="sub" style="margin:10px 0 6px">Sequências de perdas do ATR selecionado (L = long, S = short)</div>
+  <div class="sc"><table id="lsSeqRes"></table></div>
+</section>
+
+<section class="box">
+  <h2>Walk-forward: testar a recalibração</h2>
+  <div class="sub" style="margin-bottom:10px">Simula o que você faria na vida real: calibra com os dias passados, opera os dias seguintes sem olhar, e repete. Compara com ficar com um setup fixo.</div>
+  <details><summary>Como usar (passo a passo)</summary>
+    <div class="txt" style="margin-top:8px">
+      <p>1. Em cima, carregue um período longo (90 dias ou mais) e clique em Analisar.</p>
+      <p>2. Defina <b>Calibrar com</b> (ex.: 30 dias) e <b>Operar depois</b> (ex.: 7 dias). O teste escolhe o melhor ATR + médias nos 30 dias, aplica nos 7 seguintes, anda 7 dias e repete.</p>
+      <p><b>Quando recalibrar:</b> <i>Em toda rodada</i> usa os dias de "Operar depois". <i>Por taxa de acerto</i> recalibra assim que o acerto das últimas N operações chega ao mínimo. <i>Por sequência de perdas</i> recalibra toda vez que o número de perdas seguidas é atingido (padrão 4). <i>Por índice de perda</i> recalibra quando o índice passa do limite. Nesses três modos "Operar depois" não é usado: cada linha termina na operação que disparou o gatilho.</p>
+      <p>3. Clique em Rodar. A coluna <b>Depois</b> é o resultado real, em dados que o teste não viu. A coluna <b>Fixo</b> é o que um setup nunca trocado teria feito.</p>
+      <p>4. Leia o resumo no fim: se recalibrar não ganhar do fixo, não vale o trabalho de recalibrar.</p>
+      <p>As EMAs/SMAs testadas e o modo "Escolher por" (pico ou estabilidade) são os de "Opções da busca" acima. Rode uma vez em cada modo e compare os totais.</p>
+    </div>
+  </details>
+  <div class="controls" style="margin-top:10px">
+    <div><label for="wfX">Calibrar com (dias)</label><input type="number" id="wfX" value="30" min="3"></div>
+    <div><label for="wfY">Operar depois (dias)</label><input type="number" id="wfY" value="7" min="1"></div>
+    <div><label for="wfMode">Quando recalibrar</label>
+      <select id="wfMode"><option value="always">Em toda rodada</option><option value="trigger">Por taxa de acerto mínima</option><option value="loss">Por índice de perda</option><option value="seq">Por sequência de perdas</option></select></div>
+    <div><label for="wfIdx">Índice de perda a partir de (×)</label><input type="number" id="wfIdx" value="2" min="1" step="0.1"></div>
+    <div><label for="wfLim">Acerto mínimo (%)</label><input type="number" id="wfLim" value="40" min="0" max="100"></div>
+    <div><label for="wfWin">Acerto: últimas N operações</label><input type="number" id="wfWin" value="10" min="2"></div>
+    <div><label for="wfSeq">Perdas seguidas p/ recalibrar</label><input type="number" id="wfSeq" value="4" min="2"></div>
+    <div><label for="wfMin">Mín. operações p/ calibrar</label><input type="number" id="wfMin" value="4" min="1"></div>
+    <div><button id="btnWF" class="primary">Rodar walk-forward</button></div>
+  </div>
+  <div id="wfMsg" role="status"></div>
+  <div class="sc"><table id="wfRes"></table></div>
+  <div class="txt" id="wfTxt" style="margin-top:10px"></div>
+</section>
+
+<section class="box"><h2>Panorama do ativo</h2><div class="cards" id="cards"></div><div class="txt" id="ov"></div></section>
+
+<section class="box">
+  <div class="chart-head">
+    <h2>Preço, canal de regressão e SuperTrend</h2>
+    <div class="tools"><button id="btnLog" class="on" aria-pressed="true">Log</button><button id="btnReset">Ajustar</button></div>
+  </div>
+  <canvas id="cp" role="img" aria-label="Gráfico de candles com SuperTrend e canal de regressão"></canvas>
+  <div class="leg">
+    <span><i style="background:var(--up)"></i>SuperTrend de alta</span>
+    <span><i style="background:var(--down)"></i>SuperTrend de baixa</span>
+    <span><i style="background:var(--amber)"></i>Canal ±2σ</span>
+    <span>▲ entrada long · ▼ entrada short</span>
+    <span id="legMA"></span>
+  </div>
+  <div class="hint">Pince com dois dedos para zoom, arraste para mover, toque duas vezes para ajustar. No computador: roda do mouse e arrastar.</div>
+</section>
+
+<section class="box">
+  <div class="live-top"><h2 style="margin:0" id="liveTitle">Tempo real · ZECUSDT</h2><span class="sub"><i class="dot" id="dot"></i><span id="liveSt">conectando…</span></span></div>
+  <div class="cards" id="liveCards"></div>
+  <div class="txt" id="liveTxt"></div>
+</section>
+
+<section class="box ai">
+  <h2>Gemini: melhor setup e próximos movimentos</h2>
+  <div class="controls">
+    <div><label for="key">Chave da API Gemini</label><input type="password" id="key" placeholder="AIza…" autocomplete="off"></div>
+    <div><label for="model">Modelo</label><input id="model"></div>
+    <div><button id="btnKey">Salvar chave</button></div>
+    <div><button id="btnAI" class="primary">Analisar agora</button></div>
+  </div>
+  <div class="row2"><label for="ask">Pergunta extra (opcional)</label><input id="ask" placeholder="Ex.: qual o melhor setup em lateralização? E em canal de baixa?"></div>
+  <details><summary>Prompt de contexto (editável)</summary>
+    <textarea id="prompt" spellcheck="false"></textarea>
+    <button id="btnPromptReset" style="margin-top:6px;width:auto">Restaurar padrão</button></details>
+  <div id="aiOut" class="txt" style="margin-top:12px"></div>
+  <div class="hint">A chave fica salva só neste navegador (localStorage) e vai apenas para o Google. A IA recebe indicadores ao vivo, derivativos, estrutura do período e os setups testados (ATR × EMA/SMA), com resultado em % e estado atual de cada um, além de um estudo de regimes: o período é dividido em janelas (lateral, canal de alta, canal de baixa) com o desempenho de cada setup em cada uma, os períodos ruins e as janelas mais parecidas com o mercado de agora. Períodos de 6 a 12 meses dão mais janelas para ela aprender. Se ainda não houver busca de médias, ela roda sozinha antes de consultar. Não é recomendação de investimento.</div>
+</section>
+
+<section class="box"><h2>Resultado por multiplicador de ATR</h2><div class="sc"><table id="rt"></table></div><div class="hint">Retorno % = retorno composto: cada operação reinveste o capital acumulado, já com taxas. Drawdown em % sobre o pico da curva.</div><div class="txt" id="ins" style="margin-top:12px"></div></section>
+<section class="box"><h2>Curva de retorno (% acumulado)</h2><canvas id="ce" role="img" aria-label="Curva de retorno acumulado em porcentagem por multiplicador"></canvas><div class="leg" id="le"></div></section>
+<section class="box"><h2>Operações</h2><div class="tabs" id="tabs"></div><div class="sc"><table id="tt"></table></div></section>
+<div class="sub">Backtest com SuperTrend (ATR de Wilder, 14): o sinal vem no fechamento do candle e a ordem executa na abertura do próximo. Resultado passado não garante futuro. Retornos em %: compostos (cada operação reinveste o capital acumulado), já descontadas as taxas. Use como referência para ajustar o BotGem manualmente.</div>
+
+<script>
+'use strict';
+
+/* ============ CONSTANTES ============ */
+let SYMBOL = 'ZECUSDT';
+let MARKET = 'perp';
+const MARKETS = {
+  perp: { api: 'https://fapi.binance.com/fapi/v1/klines', ws: 'wss://fstream.binance.com/ws/', page: 1500, label: 'perpétuo na Binance Futures', short: 'perpétuo' },
+  spot: { api: 'https://api.binance.com/api/v3/klines', ws: 'wss://stream.binance.com:9443/ws/', page: 1000, label: 'spot na Binance', short: 'spot' }
+};
+let API_URL = MARKETS.perp.api;
+const ATR_PERIOD = 14;
+const MULTIPLIERS = [1, 1.5, 2, 2.5, 3];
+const WARMUP_CANDLES = 300;         // candles antes do início, para aquecer ATR e médias (até 300 períodos)
+let PAGE_SIZE = MARKETS.perp.page;             // limite de candles por requisição
+const MIN_VISIBLE = 15;             // zoom máximo: candles visíveis
+const ER_N = 30, ER_TREND = 0.30;   // eficiência de Kaufman (30 candles): >= 0.30 conta como tendência
+const INTERVAL_MS = { '15m': 900e3, '1h': 3600e3, '4h': 14400e3, '1d': 864e5 };
+const COLORS = {
+  up: '#8fd6a8', down: '#e88a86', amber: '#e9c46a', sky: '#7cc4d4', moss: '#b6d97a', muted: '#8a9d94',
+  text: '#e3ece7', grid: 'rgba(190,230,205,.08)', zero: 'rgba(190,230,205,.3)'
+};
+const SERIES_COLORS = ['#7cc4d4', '#8fd6a8', '#e9c46a', '#e8a46a', '#e88a86'];
+const PLOT = { left: 48, right: 8, top: 8, bottom: 22 };   // margens internas dos gráficos
+
+/* ============ ESTADO ============ */
+const state = {
+  data: null,        // { candles, startMs, tf, first, atr, reg }
+  results: [],       // um item por multiplicador: { mult, st, trades, stats, color }
+  selected: 2,       // aba de operações / SuperTrend desenhado
+  best: 0,           // índice do multiplicador mais rentável
+  logScale: true,
+  ma: { on: false, ema: 21, sma: 50, how: 'entry' },   // filtro de médias do BotGem
+  maSearch: null,    // última busca: { top, base, params }
+  view: { a: 0, b: 0 }   // janela visível do gráfico (índices de candle, fracionários)
+};
+
+/* ============ UTILIDADES ============ */
+const $ = id => document.getElementById(id);
+const iso = d => d.toISOString().slice(0, 10);
+const fmt = (v, n = 2) => (+v).toFixed(n);
+const signed = v => (v >= 0 ? '+' : '') + fmt(v);
+const colorClass = v => (v >= 0 ? 'pos' : 'neg');
+const sumRet = list => list.reduce((s, t) => s + t.ret, 0);
+/** Retorno composto (%) de uma lista de operações: cada uma reinveste o capital acumulado. */
+const compRet = list => (list.reduce((m, t) => m * (1 + t.ret / 100), 1) - 1) * 100;
+/** Preço com casas conforme a magnitude (serve de BTC a moedas de centavos). */
+const fp = v => { v = +v; const a = Math.abs(v); return v.toFixed(a >= 100 ? 2 : a >= 1 ? 3 : a >= .1 ? 4 : a >= .01 ? 5 : 6); };
+const baseName = () => SYMBOL.replace(/(USDT|USDC|FDUSD|BUSD)$/, '') || SYMBOL;
+const normSymbol = raw => {
+  const t = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!t) return 'ZECUSDT';
+  return /.(USDT|USDC|FDUSD|BUSD)$/.test(t) ? t : t + 'USDT';
+};
+/** Lê ativo e mercado da tela e atualiza endpoints, títulos e textos. */
+function syncAsset() {
+  SYMBOL = normSymbol($('sym').value); MARKET = $('mkt').value === 'spot' ? 'spot' : 'perp';
+  $('sym').value = baseName();
+  const m = MARKETS[MARKET];
+  API_URL = m.api; WS_URL = m.ws; PAGE_SIZE = m.page;
+  $('hSym').textContent = baseName();
+  document.title = baseName() + ' ATR Lab v14.2';
+  $('subTxt').textContent = `${SYMBOL} ${m.label}, com SuperTrend (ATR 14 × multiplicador) e filtro de tendência EMA × SMA`;
+  $('liveTitle').textContent = `Tempo real · ${SYMBOL} (${m.short})`;
+}
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const setMessage = text => { $('msg').textContent = text; };
+
+function formatDate(ts) {
+  const opts = state.data && state.data.tf === '1d'
+    ? { day: '2-digit', month: '2-digit', year: '2-digit' }
+    : { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' };
+  return new Date(ts).toLocaleString('pt-BR', opts);
+}
+
+/* ============ DADOS (Binance) ============ */
+async function fetchCandles(tf, startMs, endMs) {
+  let from = startMs - INTERVAL_MS[tf] * WARMUP_CANDLES;
+  const raw = [];
+  while (from < endMs) {
+    const url = `${API_URL}?symbol=${SYMBOL}&interval=${tf}&startTime=${from}&endTime=${endMs}&limit=${PAGE_SIZE}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status === 400 ? `ativo ${SYMBOL} não encontrado no mercado ${MARKETS[MARKET].short}` : 'HTTP ' + res.status);
+    const page = await res.json();
+    if (!page.length) break;
+    raw.push(...page);
+    from = page[page.length - 1][0] + 1;
+    if (page.length < PAGE_SIZE) break;
+  }
+  return raw.map(k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] }));
+}
+
+async function loadData() {
+  const tf = $('tf').value;
+  const startMs = new Date($('ini').value + 'T00:00:00Z').getTime();
+  const endMs = new Date($('fim').value + 'T23:59:59Z').getTime();
+  if (!(startMs < endMs)) return setMessage('Período inválido. Escolha um início anterior ao fim.');
+
+  $('btnRun').disabled = true;
+  setMessage('Carregando dados da Binance…');
+  try {
+    const sym0 = SYMBOL, candles = await fetchCandles(tf, startMs, endMs);
+    if (sym0 !== SYMBOL) return;
+    if (candles.length < 40) return setMessage('Poucos candles nesse período. Amplie as datas.');
+    state.data = { candles, startMs, tf, sym: SYMBOL, mkt: MARKET };
+    clearSearch(); $('maMsg').textContent = '';
+    runAnalysis();
+    setMessage('');
+  } catch (err) {
+    setMessage(err.message.startsWith('ativo') ? 'Erro: ' + err.message + '. Confira o código (ex.: BTC, ETH; no perpétuo, 1000PEPE).' : 'Erro ao buscar dados: ' + err.message + '. Abra o arquivo localmente, com internet.');
+  } finally {
+    $('btnRun').disabled = false;
+  }
+}
+
+/* ============ INDICADORES ============ */
+/** ATR de Wilder. Retorna array com null durante o aquecimento. */
+function computeATR(K, n = ATR_PERIOD) {
+  const out = Array(K.length).fill(null);
+  let value = 0;
+  for (let i = 1; i < K.length; i++) {
+    const tr = Math.max(K[i].h - K[i].l, Math.abs(K[i].h - K[i - 1].c), Math.abs(K[i].l - K[i - 1].c));
+    if (i < n) value += tr;
+    else if (i === n) { value = (value + tr) / n; out[i] = value; }
+    else { value = (value * (n - 1) + tr) / n; out[i] = value; }
+  }
+  return out;
+}
+
+/** SuperTrend: retorna a linha e a direção (1 alta, -1 baixa) de cada candle. */
+function computeSuperTrend(K, atr, mult) {
+  const line = Array(K.length).fill(null), dir = Array(K.length).fill(0);
+  let finalUpper = 0, finalLower = 0, trend = 1, started = false;
+  for (let i = 0; i < K.length; i++) {
+    if (atr[i] == null) continue;
+    const mid = (K[i].h + K[i].l) / 2;
+    const upper = mid + mult * atr[i], lower = mid - mult * atr[i];
+    if (!started) {
+      finalUpper = upper; finalLower = lower;
+      trend = K[i].c >= mid ? 1 : -1; started = true;
+    } else {
+      const prevClose = K[i - 1].c;
+      finalUpper = (upper < finalUpper || prevClose > finalUpper) ? upper : finalUpper;
+      finalLower = (lower > finalLower || prevClose < finalLower) ? lower : finalLower;
+      if (trend === 1 && K[i].c < finalLower) trend = -1;
+      else if (trend === -1 && K[i].c > finalUpper) trend = 1;
+    }
+    dir[i] = trend;
+    line[i] = trend === 1 ? finalLower : finalUpper;
+  }
+  return { line, dir };
+}
+
+/** Média móvel simples. null enquanto não há n candles. */
+function computeSMA(v, n) {
+  const out = Array(v.length).fill(null);
+  let sum = 0;
+  for (let i = 0; i < v.length; i++) {
+    sum += v[i];
+    if (i >= n) sum -= v[i - n];
+    if (i >= n - 1) out[i] = sum / n;
+  }
+  return out;
+}
+
+/** Regime do BotGem: 1 (EMA > SMA, só long), -1 (EMA < SMA, só short), 0 (sem tendência). */
+const regimeAt = (ema, sma, i) => (sma[i] == null ? 0 : ema[i] > sma[i] ? 1 : ema[i] < sma[i] ? -1 : 0);
+
+/**
+ * Aplica o filtro de médias à direção do SuperTrend e devolve a direção "efetiva" (0 = fora do mercado).
+ * strict: só fica posicionado quando SuperTrend e médias concordam (entra e sai quando uma delas muda).
+ * entry: o filtro vale só na virada do SuperTrend; depois a posição segue até o SuperTrend virar.
+ */
+function applyMAFilter(dir, ema, sma, how) {
+  const out = Array(dir.length).fill(0);
+  let pos = 0;
+  for (let i = 0; i < dir.length; i++) {
+    const reg = regimeAt(ema, sma, i);
+    if (how === 'strict') out[i] = dir[i] && dir[i] === reg ? dir[i] : 0;
+    else {
+      if (i > 0 && dir[i] !== dir[i - 1]) pos = dir[i] && dir[i] === reg ? dir[i] : 0;
+      out[i] = pos;
+    }
+  }
+  return out;
+}
+
+/** Regressão linear em ln(preço): vira reta na escala logarítmica. */
+function computeRegression(prices) {
+  const n = prices.length, ys = prices.map(Math.log);
+  let sx = 0, sy = 0, sxy = 0, sxx = 0;
+  ys.forEach((y, i) => { sx += i; sy += y; sxy += i * y; sxx += i * i; });
+  const b = (n * sxy - sx * sy) / (n * sxx - sx * sx), a = (sy - b * sx) / n, mean = sy / n;
+  let resid = 0, total = 0;
+  ys.forEach((y, i) => { resid += (y - (a + b * i)) ** 2; total += (y - mean) ** 2; });
+  return { a, b, n, sigma: Math.sqrt(resid / n), r2: 1 - resid / total };
+}
+
+/* ============ BACKTEST ============ */
+/** Percorre as viradas do sinal (SuperTrend, já filtrado ou não) e gera as operações. */
+function runBacktest(K, dir, mode, feePct, first) {
+  const trades = [];
+  let open = null;
+
+  const closeTrade = (pos, exitIdx, exitPrice, stillOpen) => {
+    let hi = -1e9, lo = 1e9;
+    for (let j = pos.ei; j <= exitIdx; j++) { hi = Math.max(hi, K[j].h); lo = Math.min(lo, K[j].l); }
+    const ret = pos.side * (exitPrice / pos.ep - 1) * 100 - 2 * feePct;
+    const mfe = pos.side === 1 ? (hi / pos.ep - 1) * 100 : (1 - lo / pos.ep) * 100;
+    const mae = pos.side === 1 ? (lo / pos.ep - 1) * 100 : (1 - hi / pos.ep) * 100;
+    trades.push({ ...pos, xi: exitIdx, xp: exitPrice, ret, mfe, mae, open: stillOpen });
+  };
+
+  for (let i = Math.max(first, 1); i < K.length - 1; i++) {
+    if (dir[i] === dir[i - 1]) continue;                    // só reage a viradas (0 = filtro bloqueou)
+    const price = K[i + 1].o;                               // executa na abertura seguinte
+    if (open) { closeTrade(open, i + 1, price, false); open = null; }
+    const side = dir[i];
+    if (side && (mode === 'both' || (mode === 'long' && side === 1) || (mode === 'short' && side === -1))) {
+      open = { side, ei: i + 1, ep: price };
+    }
+  }
+  if (open) closeTrade(open, K.length - 1, K[K.length - 1].c, true);
+  return trades;
+}
+
+/** Métricas em % com juros compostos (cada operação reinveste o capital acumulado, já com taxas) e curva de retorno realizada. */
+function computeStats(trades, K, first) {
+  const wins = trades.filter(t => t.ret > 0), losses = trades.filter(t => t.ret <= 0);
+  const grossWin = sumRet(wins), grossLoss = Math.abs(sumRet(losses)), factorByExit = {};
+  trades.forEach(t => { factorByExit[t.xi] = (factorByExit[t.xi] || 1) * (1 + t.ret / 100); });
+  let mult = 1, peak = 1, maxDD = 0;
+  const equity = Array(K.length).fill(0);
+  for (let i = first; i < K.length; i++) {
+    mult *= factorByExit[i] || 1; equity[i] = (mult - 1) * 100;
+    peak = Math.max(peak, mult); maxDD = Math.max(maxDD, (peak - mult) / peak * 100);
+  }
+  const n = trades.length;
+  return {
+    n, equity, dd: maxDD, ret: (mult - 1) * 100,
+    winRate: n ? wins.length / n * 100 : 0,
+    pf: grossLoss ? grossWin / grossLoss : (grossWin ? 99 : 0),
+    avg: n ? sumRet(trades) / n : 0,
+    bestTrade: n ? Math.max(...trades.map(t => t.ret)) : 0,
+    worstTrade: n ? Math.min(...trades.map(t => t.ret)) : 0
+  };
+}
+
+/** Eficiência de Kaufman: perto de 1 = movimento direcional (tendência); perto de 0 = vai e volta (lateral). */
+function computeER(c, n = ER_N) {
+  const out = Array(c.length).fill(null);
+  let path = 0;
+  for (let i = 1; i < c.length; i++) {
+    path += Math.abs(c[i] - c[i - 1]);
+    if (i > n) path -= Math.abs(c[i - n] - c[i - n - 1]);
+    if (i >= n) out[i] = path ? Math.abs(c[i] - c[i - n]) / path : 0;
+  }
+  return out;
+}
+
+/** Acrescenta à estatística: retorno composto por metade do período, último terço e por regime de mercado na entrada. */
+function enrichStats(stats, trades) {
+  const { mid, rec0, er } = state.data;
+  const inTrend = t => (er[t.ei - 1] ?? 0) >= ER_TREND;
+  const tr = trades.filter(inTrend), la = trades.filter(t => !inTrend(t));
+  stats.h1 = compRet(trades.filter(t => t.xi <= mid));
+  stats.h2 = compRet(trades.filter(t => t.xi > mid));          // (1 + h1) × (1 + h2) = 1 + retorno total
+  stats.rec = compRet(trades.filter(t => t.xi > rec0));
+  stats.trend = { n: tr.length, ret: compRet(tr) };
+  stats.side = { n: la.length, ret: compRet(la) };
+  return stats;
+}
+
+function runAnalysis() {
+  const { candles: K, startMs } = state.data;
+  const first = Math.max(K.findIndex(k => k.t >= startMs), 1);
+  state.data.first = first;
+  state.data.atr = computeATR(K);
+  const closes = K.map(k => k.c);
+  state.data.er = computeER(closes, ER_N);
+  state.data.mid = first + Math.floor((K.length - first) / 2);          // divide o período em duas metades
+  state.data.rec0 = first + Math.floor((K.length - first) * 2 / 3);     // início do último terço
+
+  const mode = $('dir').value, fee = +$('fee').value || 0, M = state.ma;
+  if (M.on) { state.data.maE = emaArr(closes, M.ema); state.data.maS = computeSMA(closes, M.sma); }
+  else { state.data.maE = state.data.maS = null; }
+  state.results = MULTIPLIERS.map((mult, j) => {
+    const st = computeSuperTrend(K, state.data.atr, mult);
+    const baseTrades = runBacktest(K, st.dir, mode, fee, first);
+    const base = enrichStats(computeStats(baseTrades, K, first), baseTrades);
+    const trades = M.on ? runBacktest(K, applyMAFilter(st.dir, state.data.maE, state.data.maS, M.how), mode, fee, first) : baseTrades;
+    const stats = M.on ? enrichStats(computeStats(trades, K, first), trades) : base;
+    return { mult, st, trades, stats, base, color: SERIES_COLORS[j] };
+  });
+  state.best = state.results.reduce((b, r, j) => (r.stats.ret > state.results[b].stats.ret ? j : b), 0);
+  state.selected = state.best;
+
+  renderOverview(); renderResultsTable(); renderTabs(); renderTrades();
+  updateMALegend(); resetView(); drawEquity(); renderLoss();
+}
+
+/* ============ PAINÉIS DE TEXTO ============ */
+function renderOverview() {
+  const { candles: K, first, atr } = state.data, P = K.slice(first), n = P.length;
+  const c0 = P[0].c, c1 = P[n - 1].c;
+  const reg = computeRegression(P.map(k => k.c));
+  state.data.reg = reg;
+  const z = (Math.log(c1) - (reg.a + reg.b * (n - 1))) / reg.sigma;
+  const hi = Math.max(...P.map(k => k.h)), lo = Math.min(...P.map(k => k.l));
+  const change = (c1 / c0 - 1) * 100;
+  const atrPct = atr.slice(first).map((v, i) => v / P[i].c * 100);
+  const atrAvg = atrPct.reduce((s, v) => s + v, 0) / n, atrNow = atrPct[n - 1];
+  const slope = (Math.exp(reg.b * (n - 1)) - 1) * 100;
+  const band = (Math.exp(2 * reg.sigma) - 1) * 100;
+
+  const kind = reg.r2 >= .55 ? (reg.b > 0 ? 'canal de alta' : 'canal de baixa')
+    : reg.r2 >= .3 ? (reg.b > 0 ? 'tendência de alta fraca' : 'tendência de baixa fraca')
+    : 'lateral, sem tendência clara';
+  const where = z > 1.5 ? 'perto do topo do canal (esticado)' : z < -1.5 ? 'perto do fundo do canal (esticado)'
+    : z > .5 ? 'na metade superior do canal' : z < -.5 ? 'na metade inferior do canal' : 'perto da linha central do canal';
+  const volTxt = atrNow > atrAvg * 1.15 ? 'acima' : atrNow < atrAvg * .85 ? 'abaixo' : 'em linha com';
+
+  $('cards').innerHTML = [
+    ['Último preço', fp(c1)],
+    ['Variação no período', `<span class="${colorClass(change)}">${signed(change)}%</span>`],
+    ['Máxima / mínima', fp(hi) + ' / ' + fp(lo)],
+    ['ATR14 atual', fmt(atrNow) + '%'],
+    ['Estrutura', kind],
+    ['R² da tendência', fmt(reg.r2)],
+    ['Candles', n]
+  ].map(([label, value]) => `<div class="card"><small>${label}</small><b>${value}</b></div>`).join('');
+
+  $('ov').innerHTML =
+    `<p>O ${baseName()} está em <b>${kind}</b> (inclinação do canal ${signed(slope)}% no período, R² ${fmt(reg.r2)}). O preço está ${where} (${signed(z)}σ da linha central; largura do canal ±2σ ≈ ${fmt(band)}% do preço).</p>` +
+    `<p>Volatilidade: ATR14 de ${fmt(atrNow)}% do preço, ${volTxt} a média do período (${fmt(atrAvg)}%). O preço está a ${fmt((hi / c1 - 1) * 100)}% da máxima e ${fmt((c1 / lo - 1) * 100)}% acima da mínima.</p>`;
+}
+
+function renderResultsTable() {
+  const withMA = state.ma.on;
+  const head = '<tr><th>ATR ×</th><th>Ops</th><th>Acerto</th><th>Retorno %</th>' + (withMA ? '<th>Sem filtro %</th>' : '') + '<th>Fator lucro</th><th>Média/op</th><th>Melhor</th><th>Pior</th><th>Drawdown</th></tr>';
+  const rows = state.results.map((r, j) => {
+    const s = r.stats, isBest = j === state.best;
+    return `<tr class="${isBest ? 'best' : ''}"><td style="color:${r.color}">${r.mult}${isBest ? '<span class="tag">mais rentável</span>' : ''}</td>
+      <td>${s.n}</td><td>${fmt(s.winRate, 1)}%</td>
+      <td class="${colorClass(s.ret)}">${signed(s.ret)}%</td>${withMA ? `<td class="${colorClass(r.base.ret)}">${signed(r.base.ret)}%</td>` : ''}
+      <td>${s.pf >= 99 ? '∞' : fmt(s.pf)}</td><td class="${colorClass(s.avg)}">${signed(s.avg)}%</td>
+      <td class="pos">${signed(s.bestTrade)}%</td><td class="neg">${fmt(s.worstTrade)}%</td><td class="neg">-${fmt(s.dd)}%</td></tr>`;
+  });
+  $('rt').innerHTML = head + rows.join('');
+
+  const R = state.results, B = R[state.best];
+  const pick = (cmp) => R.reduce((a, r, j) => (cmp(r, R[a]) ? j : a), 0);
+  const lowDD = pick((r, o) => r.stats.dd < o.stats.dd), topPF = pick((r, o) => r.stats.pf > o.stats.pf);
+  $('ins').innerHTML =
+    `<p>Neste período, o <b>ATR ${B.mult}</b> foi o mais rentável: <span class="${colorClass(B.stats.ret)}">${signed(B.stats.ret)}%</span> em ${B.stats.n} operações (acerto ${fmt(B.stats.winRate, 1)}%). Menor drawdown: ATR ${R[lowDD].mult} (-${fmt(R[lowDD].stats.dd)}%). Melhor fator de lucro: ATR ${R[topPF].mult} (${R[topPF].stats.pf >= 99 ? '∞' : fmt(R[topPF].stats.pf)}).</p>` +
+    (withMA ? `<p>Filtro <b>EMA ${state.ma.ema} × SMA ${state.ma.sma}</b> ligado: no ATR ${B.mult} o resultado foi ${signed(B.stats.ret)}% contra ${signed(B.base.ret)}% sem filtro (${signed(B.stats.ret - B.base.ret)} p.p.).</p>` : '') +
+    `<p>Multiplicadores menores reagem rápido e fazem mais operações (bons em lateral, mas sofrem com falsos sinais). Os maiores filtram ruído e seguram tendências, porém saem mais tarde.</p>`;
+}
+
+function renderTabs() {
+  $('tabs').innerHTML = state.results.map((r, j) =>
+    `<button data-i="${j}" class="${j === state.selected ? 'on' : ''}">ATR ${r.mult}${j === state.best ? ' ★' : ''}</button>`).join('');
+}
+
+function renderTrades() {
+  const { candles: K } = state.data, r = state.results[state.selected];
+  if (!r.trades.length) { $('tt').innerHTML = '<tr><td>Nenhuma operação nesse período.</td></tr>'; return; }
+  const cum = []; r.trades.reduce((acc, t, i) => (cum[i] = ((1 + acc / 100) * (1 + t.ret / 100) - 1) * 100), 0);
+  const head = '<tr><th>#</th><th>Lado</th><th>Entrada</th><th>Preço</th><th>Saída</th><th>Preço</th><th>Candles</th><th>Retorno</th><th>Acumulado</th><th>MFE</th><th>MAE</th></tr>';
+  $('tt').innerHTML = head + r.trades.map((t, i) => `<tr>
+    <td>${i + 1}</td><td class="${t.side === 1 ? 'pos' : 'neg'}">${t.side === 1 ? 'Long' : 'Short'}</td>
+    <td>${formatDate(K[t.ei].t)}</td><td>${fp(t.ep)}</td>
+    <td>${formatDate(K[t.xi].t)}${t.open ? ' (aberta)' : ''}</td><td>${fp(t.xp)}</td><td>${t.xi - t.ei}</td>
+    <td class="${colorClass(t.ret)}">${signed(t.ret)}%</td><td class="${colorClass(cum[i])}">${signed(cum[i])}%</td>
+    <td class="pos">${fmt(t.mfe)}%</td><td class="neg">${fmt(t.mae)}%</td></tr>`).join('');
+}
+
+/* ============ CANVAS: base ============ */
+/** Ajusta o canvas à tela (alta densidade) e devolve contexto e tamanho em px CSS. */
+function setupCanvas(canvas) {
+  const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr; canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.font = '11px "Avenir Next","Nunito",system-ui,sans-serif';
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+/** Eixo Y (linear ou logarítmico) para o intervalo [lo, hi]. */
+function makeYScale(lo, hi, h, log) {
+  const f = log ? Math.log : (v => v), a = f(lo), b = f(hi), inner = h - PLOT.top - PLOT.bottom;
+  return {
+    y: v => PLOT.top + (1 - (f(v) - a) / (b - a)) * inner,
+    ticks: n => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return log ? Math.exp(t) : t; })
+  };
+}
+
+function drawGrid(ctx, w, scale, decimals) {
+  ctx.lineWidth = 1; ctx.strokeStyle = COLORS.grid; ctx.fillStyle = COLORS.muted; ctx.textAlign = 'left';
+  scale.ticks(4).forEach(v => {
+    const y = scale.y(v);
+    ctx.beginPath(); ctx.moveTo(PLOT.left, y); ctx.lineTo(w - PLOT.right, y); ctx.stroke();
+    ctx.fillText(v.toFixed(decimals), 4, y - 3);
+  });
+}
+
+/* ============ CANVAS: gráfico de preço (zoom e pan) ============ */
+function resetView() {
+  const { candles, first } = state.data;
+  state.view = { a: first, b: candles.length - 1 };
+  drawPrice();
+}
+
+let drawQueued = false;
+function schedulePriceDraw() {
+  if (drawQueued) return;
+  drawQueued = true;
+  requestAnimationFrame(() => { drawQueued = false; drawPrice(); });
+}
+
+function drawPrice() {
+  if (!state.data) return;
+  const { candles: K, first, reg } = state.data, { a, b } = state.view;
+  const { ctx, w, h } = setupCanvas($('cp'));
+  const r = state.results[state.selected], plotW = w - PLOT.left - PLOT.right;
+  const X = i => PLOT.left + (i - a) / (b - a) * plotW;
+  const from = Math.max(first, Math.floor(a)), to = Math.min(K.length - 1, Math.ceil(b));
+
+  // Faixa de preço visível (auto-escala)
+  let lo = 1e12, hi = -1e12;
+  for (let i = from; i <= to; i++) { lo = Math.min(lo, K[i].l); hi = Math.max(hi, K[i].h); }
+  const pad = state.logScale ? Math.pow(hi / lo, .05) : null;
+  if (pad) { lo /= pad; hi *= pad; } else { const d = (hi - lo) * .05; lo -= d; hi += d; }
+  const scale = makeYScale(lo, hi, h, state.logScale), Y = scale.y;
+  drawGrid(ctx, w, scale, hi > 100 ? 1 : hi >= 1 ? 2 : hi >= .1 ? 4 : 6);
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(PLOT.left, 0, plotW + PLOT.right, h - PLOT.bottom); ctx.clip();
+
+  // Candles
+  const bodyW = Math.max(1, plotW / (b - a) * .7);
+  for (let i = from; i <= to; i++) {
+    const k = K[i], up = k.c >= k.o;
+    ctx.globalAlpha = .8; ctx.strokeStyle = ctx.fillStyle = up ? COLORS.up : COLORS.down; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X(i), Y(k.h)); ctx.lineTo(X(i), Y(k.l)); ctx.stroke();
+    ctx.fillRect(X(i) - bodyW / 2, Y(Math.max(k.o, k.c)), bodyW, Math.max(1, Math.abs(Y(k.o) - Y(k.c))));
+  }
+  ctx.globalAlpha = 1;
+
+  // Canal de regressão (centro e ±2σ), amostrado ao longo do trecho visível
+  const channel = m => {
+    ctx.beginPath();
+    for (let s = 0; s <= 48; s++) {
+      const i = a + (b - a) * s / 48, v = Math.exp(reg.a + reg.b * (i - first) + m * reg.sigma);
+      s ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v));
+    }
+    ctx.stroke();
+  };
+  ctx.strokeStyle = COLORS.amber; ctx.setLineDash([6, 5]);
+  [[0, 1], [2, .6], [-2, .6]].forEach(([m, alpha]) => { ctx.globalAlpha = alpha; channel(m); });
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+
+  // Médias do filtro (EMA e SMA)
+  if (state.data.maE) {
+    ctx.lineWidth = 1.4; ctx.globalAlpha = .9;
+    [[state.data.maE, COLORS.sky], [state.data.maS, COLORS.moss]].forEach(([arr, color]) => {
+      ctx.strokeStyle = color; ctx.beginPath();
+      let on = false;
+      for (let i = Math.max(first, from); i <= to; i++) {
+        if (arr[i] == null) { on = false; continue; }
+        on ? ctx.lineTo(X(i), Y(arr[i])) : ctx.moveTo(X(i), Y(arr[i])); on = true;
+      }
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1; ctx.lineWidth = 1;
+  }
+
+  // SuperTrend (quebra o traço quando a direção vira)
+  ctx.lineWidth = 2;
+  for (let i = Math.max(first + 1, from); i <= to; i++) {
+    const cur = r.st.line[i], prev = r.st.line[i - 1];
+    if (cur == null || prev == null || r.st.dir[i] !== r.st.dir[i - 1]) continue;
+    ctx.strokeStyle = r.st.dir[i] === 1 ? COLORS.up : COLORS.down;
+    ctx.beginPath(); ctx.moveTo(X(i - 1), Y(prev)); ctx.lineTo(X(i), Y(cur)); ctx.stroke();
+  }
+  ctx.lineWidth = 1;
+
+  // Marcadores de entrada
+  r.trades.forEach(t => {
+    if (t.ei < from || t.ei > to) return;
+    const px = X(t.ei), long = t.side === 1;
+    const y = long ? Y(K[t.ei].l) + 10 : Y(K[t.ei].h) - 10;
+    ctx.fillStyle = long ? COLORS.up : COLORS.down; ctx.beginPath();
+    if (long) { ctx.moveTo(px, y - 8); ctx.lineTo(px - 5, y); ctx.lineTo(px + 5, y); }
+    else { ctx.moveTo(px, y + 8); ctx.lineTo(px - 5, y); ctx.lineTo(px + 5, y); }
+    ctx.fill();
+  });
+  ctx.restore();
+
+  // Datas no eixo X
+  const withHour = state.data.tf !== '1d' && (b - a) < 150;
+  ctx.fillStyle = COLORS.muted; ctx.textAlign = 'center';
+  [0, .33, .66, 1].forEach(q => {
+    const i = clamp(Math.round(a + (b - a) * q), 0, K.length - 1);
+    const opts = withHour ? { day: '2-digit', month: '2-digit', hour: '2-digit' } : { day: '2-digit', month: '2-digit' };
+    ctx.fillText(new Date(K[i].t).toLocaleString('pt-BR', opts), clamp(X(i), PLOT.left + 18, w - 22), h - 6);
+  });
+  ctx.fillStyle = COLORS.text; ctx.textAlign = 'left';
+  ctx.fillText(`ATR ${r.mult} · ${state.logScale ? 'escala log' : 'escala linear'}${state.ma.on ? ` · filtro EMA ${state.ma.ema}/SMA ${state.ma.sma}` : ''}`, PLOT.left + 6, 18);
+}
+
+/* ============ GESTOS: pinça, arrastar, roda, duplo toque ============ */
+/** Mantém a janela visível dentro dos dados e com zoom mínimo/máximo. */
+function constrainView(a, b) {
+  const lowest = state.data.first, highest = state.data.candles.length - 1;
+  const span = clamp(b - a, MIN_VISIBLE, highest - lowest);
+  a = clamp(a, lowest, highest - span);
+  state.view = { a, b: a + span };
+}
+
+/** Zoom mantendo fixo o candle sob o ponto cx (px relativos ao canvas). */
+function zoomAt(factor, cx, canvasWidth) {
+  const { a, b } = state.view, plotW = canvasWidth - PLOT.left - PLOT.right;
+  const anchor = a + clamp((cx - PLOT.left) / plotW, 0, 1) * (b - a), span = (b - a) * factor;
+  constrainView(anchor - (anchor - a) * factor, anchor - (anchor - a) * factor + span);
+}
+
+function panByPixels(dx, canvasWidth) {
+  const { a, b } = state.view, perPx = (b - a) / (canvasWidth - PLOT.left - PLOT.right);
+  constrainView(a - dx * perPx, b - dx * perPx);
+}
+
+function setupGestures(canvas) {
+  const pointers = new Map();   // pointerId -> x (clientX)
+
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, e.clientX);
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!state.data || !pointers.has(e.pointerId)) return;
+    const before = [...pointers.values()];
+    pointers.set(e.pointerId, e.clientX);
+    const after = [...pointers.values()], rect = canvas.getBoundingClientRect();
+    if (after.length === 1) {
+      panByPixels(after[0] - before[0], rect.width);
+    } else {
+      const distBefore = Math.abs(before[0] - before[1]) || 1, distAfter = Math.abs(after[0] - after[1]) || 1;
+      const centerBefore = (before[0] + before[1]) / 2, centerAfter = (after[0] + after[1]) / 2;
+      zoomAt(distBefore / distAfter, centerAfter - rect.left, rect.width);
+      panByPixels(centerAfter - centerBefore, rect.width);
+    }
+    schedulePriceDraw();
+  });
+
+  const release = e => pointers.delete(e.pointerId);
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+
+  canvas.addEventListener('wheel', e => {
+    if (!state.data) return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, e.clientX - rect.left, rect.width);
+    schedulePriceDraw();
+  }, { passive: false });
+
+  canvas.addEventListener('dblclick', () => state.data && resetView());
+}
+
+/* ============ CANVAS: curva de retorno ============ */
+function drawEquity() {
+  if (!state.data) return;
+  const { candles: K, first } = state.data, { ctx, w, h } = setupCanvas($('ce')), n = K.length - first;
+  let lo = 0, hi = 0;
+  state.results.forEach(r => { for (let i = first; i < K.length; i++) { lo = Math.min(lo, r.stats.equity[i]); hi = Math.max(hi, r.stats.equity[i]); } });
+  if (hi === lo) hi = lo + 1;
+  const pad = (hi - lo) * .06; lo -= pad; hi += pad;
+  const X = i => PLOT.left + (i - first) / Math.max(n - 1, 1) * (w - PLOT.left - PLOT.right);
+  const scale = makeYScale(lo, hi, h, false), Y = scale.y;
+  drawGrid(ctx, w, scale, 0);
+
+  ctx.strokeStyle = COLORS.zero; ctx.beginPath(); ctx.moveTo(PLOT.left, Y(0)); ctx.lineTo(w - PLOT.right, Y(0)); ctx.stroke();
+  state.results.forEach((r, j) => {
+    ctx.strokeStyle = r.color; ctx.lineWidth = j === state.best ? 2.5 : 1.3; ctx.lineJoin = 'round'; ctx.beginPath();
+    for (let i = first; i < K.length; i++) { i === first ? ctx.moveTo(X(i), Y(r.stats.equity[i])) : ctx.lineTo(X(i), Y(r.stats.equity[i])); }
+    ctx.stroke();
+  });
+  ctx.lineWidth = 1;
+  $('le').innerHTML = state.results.map(r =>
+    `<span><i style="background:${r.color}"></i>ATR ${r.mult}: <b class="${colorClass(r.stats.ret)}">${signed(r.stats.ret)}%</b></span>`).join('');
+}
+
+/* ============ TEMPO REAL ============ */
+const FAPI = 'https://fapi.binance.com';
+let WS_URL = MARKETS.perp.ws;
+const LIVE_N = 300;
+const live = { K: [], ws: null, tf: null, deriv: null, ind: null, tok: 0 };
+const store = {
+  get: (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } }
+};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const setLive = (on, text) => { $('dot').classList.toggle('on', on); $('liveSt').textContent = text; };
+const toCandle = k => ({ t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] });
+
+const emaArr = (v, n) => { const k = 2 / (n + 1); let e = v[0]; return v.map((x, i) => (e = i ? x * k + e * (1 - k) : x)); };
+function rsiLast(c, n = 14) {
+  let g = 0, l = 0;
+  for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; d > 0 ? g += d : l -= d; }
+  g /= n; l /= n;
+  for (let i = n + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; g = (g * (n - 1) + Math.max(d, 0)) / n; l = (l * (n - 1) + Math.max(-d, 0)) / n; }
+  return l ? 100 - 100 / (1 + g / l) : 100;
+}
+
+/** Indicadores do último candle (inclui o candle em formação). */
+function computeLive(K) {
+  const n = K.length, c = K.map(k => k.c), last = K[n - 1];
+  const macd = emaArr(c, 12).map((v, i) => v - emaArr(c, 26)[i]), sig = emaArr(macd, 9);
+  const w = c.slice(-20), mean = w.reduce((s, v) => s + v, 0) / 20, sd = Math.sqrt(w.reduce((s, v) => s + (v - mean) ** 2, 0) / 20);
+  const atr = computeATR(K), vols = K.slice(-22, -2).map(k => k.v), vAvg = vols.reduce((s, v) => s + v, 0) / vols.length;
+  const bars = Math.round(864e5 / INTERVAL_MS[live.tf]), ref = K[Math.max(0, n - 1 - bars)].c;
+  return {
+    price: last.c, chg24: (last.c / ref - 1) * 100, rsi: rsiLast(c),
+    ema20: emaArr(c, 20)[n - 1], ema50: emaArr(c, 50)[n - 1],
+    macdHist: macd[n - 1] - sig[n - 1], macdHistPrev: macd[n - 2] - sig[n - 2],
+    bbPct: sd ? (last.c - (mean - 2 * sd)) / (4 * sd) : .5, bbWidth: mean ? 4 * sd / mean * 100 : 0,
+    atr: atr[n - 1], atrPct: atr[n - 1] / last.c * 100, volRatio: vAvg ? K[n - 2].v / vAvg : 1,
+    st: MULTIPLIERS.map(m => { const s = computeSuperTrend(K, atr, m); return { mult: m, dir: s.dir[n - 1], stop: s.line[n - 1] }; })
+  };
+}
+
+function renderLive() {
+  const I = live.ind = computeLive(live.K), D = live.deriv;
+  const bm = state.results[state.best] ? state.results[state.best].mult : 2, st = I.st.find(s => s.mult === bm) || I.st[2];
+  const cards = [
+    ['Preço', fp(I.price)],
+    ['Variação 24h', `<span class="${colorClass(I.chg24)}">${signed(I.chg24)}%</span>`],
+    ['RSI 14', `<span class="${I.rsi > 70 ? 'neg' : I.rsi < 30 ? 'pos' : ''}">${fmt(I.rsi, 1)}</span>`],
+    ['MACD histograma', `<span class="${colorClass(I.macdHist)}">${fmt(I.macdHist, 3)}</span> ${I.macdHist > I.macdHistPrev ? '↑' : '↓'}`],
+    ['EMA 20 / 50', `${fp(I.ema20)} / ${fp(I.ema50)}`],
+    ['Bollinger %B', fmt(I.bbPct * 100, 0) + '%'],
+    ['ATR 14', fmt(I.atrPct) + '%'],
+    ['Volume vs média', fmt(I.volRatio) + '×'],
+    [`SuperTrend ×${st.mult}`, `<span class="${st.dir === 1 ? 'pos' : 'neg'}">${st.dir === 1 ? 'Alta' : 'Baixa'}</span> · stop ${fp(st.stop)}`]
+  ];
+  const erA = computeER(live.K.map(k => k.c), ER_N), erN = erA[erA.length - 1];
+  cards.push(['Regime (ER 30)', erN == null ? '—' : `${fmt(erN)} · <span class="${erN >= ER_TREND ? 'pos' : ''}">${erN >= ER_TREND ? 'tendência' : 'lateral'}</span>`]);
+  if (state.ma.on) {
+    const cl = live.K.map(k => k.c), e = emaArr(cl, state.ma.ema), m = computeSMA(cl, state.ma.sma), reg = regimeAt(e, m, cl.length - 1);
+    cards.push([`Filtro EMA ${state.ma.ema} / SMA ${state.ma.sma}`, `<span class="${reg === 1 ? 'pos' : reg === -1 ? 'neg' : ''}">${reg === 1 ? 'LONG (EMA > SMA)' : reg === -1 ? 'SHORT (EMA < SMA)' : 'sem dados'}</span>`]);
+  }
+  if (D) cards.push(['Funding', `<span class="${D.funding > .03 ? 'neg' : ''}">${fmt(D.funding, 4)}%</span>`],
+    ['Open interest 24h', `<span class="${colorClass(D.oiChg)}">${signed(D.oiChg)}%</span>`], ['Long/Short (contas)', D.ls ? fmt(D.ls) : '—']);
+  $('liveCards').innerHTML = cards.map(([l, v]) => `<div class="card"><small>${l}</small><b>${v}</b></div>`).join('');
+
+  const trend = I.price > I.ema20 && I.ema20 > I.ema50 ? 'de alta' : I.price < I.ema20 && I.ema20 < I.ema50 ? 'de baixa' : 'mista';
+  const rsiTxt = I.rsi > 70 ? 'indica sobrecompra' : I.rsi < 30 ? 'indica sobrevenda' : 'está neutro';
+  const volTxt = I.volRatio > 1.3 ? 'acima' : I.volRatio < .7 ? 'abaixo' : 'em linha com';
+  $('liveTxt').innerHTML = `<p>Pelas médias, o curto prazo está <b>${trend}</b>. O RSI ${rsiTxt}; o histograma do MACD está ${I.macdHist > 0 ? 'positivo' : 'negativo'} e ${I.macdHist > I.macdHistPrev ? 'ganhando' : 'perdendo'} força. O volume do último candle fechado está ${volTxt} a média.</p>`;
+}
+
+async function startLive() {
+  const tf = $('tf').value;
+  if (live.ws) { live.ws.onclose = null; live.ws.close(); live.ws = null; }
+  live.tf = tf; setLive(false, 'conectando…');
+  const tok = ++live.tok, sym = SYMBOL;
+  try {
+    const res = await fetch(`${API_URL}?symbol=${sym}&interval=${tf}&limit=${LIVE_N}`);
+    if (!res.ok) throw new Error(res.status === 400 ? 'ativo não encontrado' : 'HTTP ' + res.status);
+    const K = (await res.json()).map(toCandle);
+    if (tok !== live.tok) return;
+    live.K = K;
+    renderLive();
+  } catch (e) { if (tok === live.tok) setLive(false, 'sem dados: ' + e.message); return; }
+  const ws = live.ws = new WebSocket(`${WS_URL}${sym.toLowerCase()}@kline_${tf}`);
+  ws.onopen = () => setLive(true, 'ao vivo · ' + tf);
+  ws.onmessage = ev => {
+    const k = JSON.parse(ev.data).k, c = { t: k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v: +k.v }, L = live.K[live.K.length - 1];
+    if (L && L.t === c.t) live.K[live.K.length - 1] = c;
+    else { live.K.push(c); if (live.K.length > LIVE_N) live.K.shift(); }
+  };
+  ws.onclose = () => { setLive(false, 'reconectando…'); setTimeout(() => { if (live.ws === ws) startLive(); }, 4000); };
+}
+
+async function loadDeriv() {
+  if (MARKET === 'spot') { live.deriv = null; return; }   // spot não tem funding nem open interest
+  const sym = SYMBOL;
+  const j = u => fetch(FAPI + u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  try {
+    const [p, oi, ls] = await Promise.all([
+      j(`/fapi/v1/premiumIndex?symbol=${SYMBOL}`),
+      j(`/futures/data/openInterestHist?symbol=${SYMBOL}&period=1h&limit=24`),
+      j(`/futures/data/globalLongShortAccountRatio?symbol=${SYMBOL}&period=5m&limit=1`)
+    ]);
+    const a = +oi[0].sumOpenInterest, b = +oi[oi.length - 1].sumOpenInterest;
+    if (sym !== SYMBOL || MARKET === 'spot') return;
+    live.deriv = { funding: +p.lastFundingRate * 100, mark: +p.markPrice, oi: b, oiChg: (b / a - 1) * 100, ls: ls[0] ? +ls[0].longShortRatio : null };
+  } catch { if (sym === SYMBOL) live.deriv = null; /* derivativos são opcionais */ }
+}
+
+/* ============ IA (Gemini) ============ */
+const DEFAULT_PROMPT = `Você é um analista quantitativo de cripto (Binance), focado no ativo e no mercado informados no JSON (campos ativo e mercado: perpétuo ou spot). No spot não existe SHORT, funding nem open interest: nesse caso considere só os resultados de long e ignore derivativos. Seu papel é ajudar um trader a escolher o SETUP do robô dele (BotGem), entender em que tipos de mercado cada setup falha ou funciona e estimar probabilidades dos próximos candles. Um setup é a combinação de: (1) multiplicador do ATR do SuperTrend (ATR 14) e (2) filtro de tendência por médias móveis, em que EMA acima da SMA só permite LONG e EMA abaixo da SMA só permite SHORT; ou então o ATR sozinho, sem filtro. O trader ajusta o robô manualmente: você aconselha e opina com franqueza, ele decide.
+
+Você recebe um JSON com: candidatos (setups já testados, cada um com id, métricas do backtest em %, consistência por janela e o estado AGORA), backtest (período, regras e quanto do período foi tendência), mercado_agora (indicadores ao vivo, estrutura, derivativos, eficiência ER 30), estudo_de_regimes e os últimos candles. Todos os retornos são em % COMPOSTOS: cada operação reinveste o capital acumulado, já descontadas as taxas. O drawdown é a queda máxima em % sobre o pico da curva composta. Metade1 e metade2 se compõem: (1 + metade1) × (1 + metade2) = 1 + retorno total. Retornos compostos são sensíveis à ordem das operações e a poucas operações grandes, então desconfie de um resultado que dependa de uma só. Em_tendencia e em_lateral separam as operações pelo regime de mercado no momento da entrada (ER 30 maior ou igual a 0,30 é tendência).
+
+Como ler o estudo_de_regimes: o período testado é dividido em janelas consecutivas de mesmo tamanho (janela_candles), sem sobreposição, a última terminando no candle mais recente. Cada janela é classificada pela regressão do preço: lateral (R² abaixo de 0,30), canal_de_alta ou canal_de_baixa (R² a partir de 0,30; forte a partir de 0,55). retorno_por_janela_pct dá, para cada id, o retorno composto realizado em cada janela, na ordem das janelas (conta na janela em que a operação fecha). periodo_ruim marca as janelas em que no máximo 25% dos setups ganharam; periodos_ruins lista o número delas. por_regime soma o desempenho de cada setup por tipo de mercado. condicao_atual descreve o mercado de agora com a mesma régua; janelas_mais_parecidas são as janelas históricas mais próximas dele (similaridade em %); previsao_por_semelhanca é o retorno médio por janela de cada setup, ponderado por essa semelhança (a janela que inclui o presente fica de fora).
+
+Regras:
+1. Use SOMENTE os dados do JSON. Não invente preços, notícias, eventos, períodos nem setups. Escolha apenas entre os candidatos, citando o id.
+2. Faça duas decisões separadas.
+   (a) melhor_setup_historico: o que melhor combinou retorno e risco no período testado (retorno, fator de lucro, drawdown, número de operações e consistência).
+   (b) setup_provavel_futuro: o que provavelmente irá melhor nas PRÓXIMAS operações, dado o contexto atual. Pode e deve diferir de (a) quando o campeão do passado estiver ajustado ao trecho testado ou combinar mal com o regime de hoje.
+3. Períodos ruins: use as janelas com periodo_ruim e as de pior mediana. Para cada uma (até 4, as piores), diga o período, o regime, o que o mercado fez (variação, ER, ATR), quais setups mais perderam e quais resistiram, olhando retorno_por_janela_pct. Procure um padrão (por exemplo, que tipo de setup sofre em lateral ou em reversão) somente se os números sustentarem; senão diga que não há padrão claro. Se não houver período ruim, devolva a lista vazia e diga isso no resumo.
+4. Condições parecidas: compare condicao_atual com janelas_mais_parecidas. Diga com qual período do passado o mercado de agora se parece, quão parecido é (similaridade abaixo de 50% é analogia fraca: avise) e o que funcionou ali. Use previsao_por_semelhanca e o por_regime do regime atual como evidência principal para (b), junto com a consistência, o estado agora, a volatilidade, o funding e o open interest. Considere também a chance de o regime mudar: pese o por_regime dos outros regimes pelas probabilidades de alta, lateral e baixa que você estimar.
+5. melhores_por_regime: preencha lateral, canal_de_alta e canal_de_baixa com o melhor setup de cada um segundo por_regime (retorno composto e janelas positivas), em evitar_ids os piores, e o motivo. Se o regime teve 0 janelas, deixe id vazio e diga que não há amostra; com 1 janela, diga que a evidência é fraca. Nunca extrapole um regime que o período testado não teve.
+6. Pergunta do trader: se houver, responda em resposta_pergunta, de forma direta (3 a 6 frases), citando números do JSON (retorno composto, janelas positivas, períodos). Se ele perguntar sobre lateralização, mercado lateral, canal de baixa, canal de alta ou tendência, responda com base em por_regime e nas janelas daquele regime, nomeando o melhor setup, o que evitar e por quê. Sem pergunta, deixe resposta_pergunta vazia.
+7. Critérios de qualidade: menos de 8 operações é amostra fraca; cada janela tem poucas operações, então o retorno de uma janela é ruidoso e regime com menos de 2 janelas é evidência fraca; lucro concentrado em uma só metade do período ou em uma só janela é sinal de sobreajuste; janelas_positivas e pior_janela_pct mostram a consistência de cada setup; o filtro de médias só vale se melhorar o retorno ou reduzir o drawdown de forma clara, sem perder consistência (compare com retorno_sem_filtro_pct); diferença menor que cerca de 10% do retorno é ruído; desconfie de um par de médias que seja ponto isolado, sem vizinhos também bons.
+8. Dê nota de 0 a 10 e a chance (%) de ser o melhor nas próximas operações para até 3 setups no ranking_futuro. As chances somam 100 e nenhuma passa de 60 sem evidência forte. Informe a confiança.
+9. Se nenhum candidato for confiável (poucas operações, resultados instáveis, poucas janelas, contexto desfavorável), diga isso e indique o mais simples e robusto. Preencha alerta_sobreajuste com o principal risco de o resultado ter sido sorte do passado.
+10. Em leitura_agora, descreva em poucas frases a situação atual do setup escolhido (posição indicada, proximidade da virada, o que o regime das médias diz).
+11. Estime também as probabilidades de alta, lateral e baixa para o horizonte, em candles do tempo gráfico recebido. Elas somam 100 e são honestas: sem evidência forte, fique perto de 40/30/30; nunca passe de 75% em um cenário. Derive suportes e resistências somente dos dados fornecidos.
+12. Isto não é recomendação de investimento: destaque riscos e o que invalidaria a leitura.`;
+const FORMAT = `Responda APENAS com JSON válido, em português, exatamente neste formato: {"resposta_pergunta":"","melhor_setup_historico":{"id":"","motivo":""},"setup_provavel_futuro":{"id":"","confianca":"baixa|média|alta","motivo":"","o_que_muda_a_escolha":""},"condicoes_parecidas":{"regime_atual":"","leitura":"","janelas":[{"periodo":"","similaridade_pct":0,"melhor_id":"","resultado":""}],"conclusao":""},"melhores_por_regime":{"lateral":{"id":"","motivo":"","evitar_ids":[""]},"canal_de_alta":{"id":"","motivo":"","evitar_ids":[""]},"canal_de_baixa":{"id":"","motivo":"","evitar_ids":[""]}},"periodos_ruins":[{"periodo":"","regime":"","o_que_aconteceu":"","setups_que_sofreram":[""]}],"ranking_futuro":[{"id":"","nota":0,"chance_melhor_pct":0,"comentario":""}],"leitura_agora":"","alerta_sobreajuste":"","vies":"alta|lateral|baixa","prob":{"alta":0,"lateral":0,"baixa":0},"confianca":"baixa|média|alta","horizonte_candles":0,"resumo":"","niveis":{"suportes":[0],"resistencias":[0]},"cenarios":[{"nome":"","gatilho":"","alvo":0,"invalidacao":0}],"divergencias":[""],"riscos":[""]}`;
+let aiCands = [];   // candidatos enviados na última consulta (para exibir e aplicar o que a IA escolher)
+
+/** Setups que a IA pode escolher: melhores da busca, filtro aplicado no painel e cada ATR sem filtro. */
+function buildCandidates() {
+  const seen = new Set(), out = [];
+  const add = (mult, ema, sma, how, stats, base) => {
+    const key = `${mult}/${ema || 0}/${sma || 0}`;
+    if (seen.has(key)) return;
+    seen.add(key); out.push({ mult, ema, sma, how, stats, base });
+  };
+  if (state.maSearch) state.maSearch.top.slice(0, 12).forEach(x => add(x.mult, x.ema, x.sma, state.maSearch.params.how, x.stats, x.base));
+  if (state.ma.on) state.results.forEach(r => add(r.mult, state.ma.ema, state.ma.sma, state.ma.how, r.stats, r.base));
+  state.results.forEach(r => add(r.mult, null, null, null, r.base, r.base));
+  return out;
+}
+
+/* ============ ESTUDO DE REGIMES: períodos ruins e condições parecidas ============ */
+const dtTxt = t => (state.data && state.data.tf === '1d' ? iso(new Date(t)) : new Date(t).toISOString().slice(0, 16).replace('T', ' '));
+
+/** Estrutura de um trecho de candles [a, b]: regime pela regressão, eficiência (ER) e volatilidade (ATR %). */
+function windowFeatures(K, atr, er, a, b) {
+  const closes = []; let erS = 0, erN = 0, atS = 0, atN = 0;
+  for (let i = a; i <= b; i++) {
+    closes.push(K[i].c);
+    if (er[i] != null) { erS += er[i]; erN++; }
+    if (atr[i] != null) { atS += atr[i] / K[i].c * 100; atN++; }
+  }
+  const n = closes.length, reg = computeRegression(closes);
+  return {
+    regime: reg.r2 >= .3 ? (reg.b > 0 ? 'canal_de_alta' : 'canal_de_baixa') : 'lateral',
+    forca: reg.r2 >= .55 ? 'forte' : reg.r2 >= .3 ? 'fraca' : 'sem tendência',
+    r2: reg.r2, sr2: (reg.b >= 0 ? 1 : -1) * reg.r2, slope: (Math.exp(reg.b * (n - 1)) - 1) * 100,
+    er: erN ? erS / erN : 0, atr: atN ? atS / atN : 0, change: (closes[n - 1] / closes[0] - 1) * 100
+  };
+}
+
+/**
+ * Divide o período do backtest em janelas, mede cada setup em cada janela (a partir da curva de retorno),
+ * marca os períodos ruins, soma por regime e compara o mercado de agora com as janelas do passado.
+ */
+function buildRegimeStudy(cands, liveK, atrL, erL) {
+  const D = state.data;
+  if (!D || !D.er || !cands.length || live.tf !== D.tf || D.sym !== SYMBOL || D.mkt !== MARKET) return null;
+  const { candles: K, first, atr, er } = D, n = K.length - first;
+  const W = clamp(Math.round(n / 10), 20, 120), cnt = Math.floor(n / W);
+  if (cnt < 3 || liveK.length < W + 1) return null;
+  const rd = (v, d = 1) => +(+v).toFixed(d), liveEnd = liveK[liveK.length - 1].t;
+
+  const wins = Array.from({ length: cnt }, (_, j) => {            // janelas alinhadas ao fim do período
+    const b = K.length - 1 - (cnt - 1 - j) * W, a = b - W + 1;
+    return { a, b, f: windowFeatures(K, atr, er, a, b), nowish: K[b].t >= liveEnd - 2 * INTERVAL_MS[D.tf] };
+  });
+  const rets = cands.map(c => {                                    // retorno composto realizado por janela
+    const eq = c.stats.equity;
+    return wins.map(w => ((1 + eq[w.b] / 100) / (1 + eq[w.a - 1] / 100) - 1) * 100);
+  });
+
+  const janelas = wins.map((w, j) => {
+    const col = rets.map(r => r[j]), sorted = [...col].sort((x, y) => x - y), pos = col.filter(v => v > 0).length;
+    let bi = 0, wi = 0; col.forEach((v, i) => { if (v > col[bi]) bi = i; if (v < col[wi]) wi = i; });
+    w.ruim = pos / cands.length <= .25;
+    return { n: j + 1, periodo: dtTxt(K[w.a].t) + ' → ' + dtTxt(K[w.b].t), regime: w.f.regime, forca: w.f.forca,
+      variacao_pct: rd(w.f.change), r2: rd(w.f.r2, 2), er_medio: rd(w.f.er, 2), atr_pct_medio: rd(w.f.atr, 2),
+      setups_positivos: `${pos}/${cands.length}`, mediana_pct: rd(sorted[Math.floor(sorted.length / 2)]),
+      melhor: { id: cands[bi].id, ret_pct: rd(col[bi]) }, pior: { id: cands[wi].id, ret_pct: rd(col[wi]) },
+      periodo_ruim: w.ruim, ...(w.nowish ? { inclui_o_presente: true } : {}) };
+  });
+
+  const comp = (i, idx) => (idx.reduce((m, j) => m * (1 + rets[i][j] / 100), 1) - 1) * 100;
+  const por_regime = {};
+  ['lateral', 'canal_de_alta', 'canal_de_baixa'].forEach(rg => {
+    const idx = wins.map((w, j) => (w.f.regime === rg ? j : -1)).filter(j => j >= 0);
+    if (!idx.length) { por_regime[rg] = { janelas: 0, aviso: 'o período testado não teve esse tipo de mercado' }; return; }
+    const rank = cands.map((c, i) => ({ id: c.id, ret_composto_pct: rd(comp(i, idx)), janelas_positivas: `${idx.filter(j => rets[i][j] > 0).length}/${idx.length}` }))
+      .sort((x, y) => y.ret_composto_pct - x.ret_composto_pct);
+    por_regime[rg] = { janelas: idx.length, janelas_n: idx.map(j => j + 1), melhores: rank.slice(0, 4), piores: rank.slice(-2) };
+  });
+
+  // Mercado de agora (últimos W candles ao vivo) contra cada janela histórica
+  const f = windowFeatures(liveK, atrL, erL, liveK.length - W, liveK.length - 1);
+  const dist = wins.map(w => Math.hypot(f.sr2 - w.f.sr2, 2 * (f.er - w.f.er), (f.atr > 0 && w.f.atr > 0) ? Math.log(f.atr / w.f.atr) : 0));
+  const elig = wins.map((w, j) => j).filter(j => !wins[j].nowish), wt = j => Math.exp(-2.5 * dist[j]);
+  const sw = elig.reduce((t, j) => t + wt(j), 0);
+  const previsao = sw ? cands.map((c, i) => ({ id: c.id,
+      retorno_medio_por_janela_pct: rd(elig.reduce((t, j) => t + wt(j) * rets[i][j], 0) / sw),
+      peso_das_janelas_positivas_pct: rd(elig.reduce((t, j) => t + (rets[i][j] > 0 ? wt(j) : 0), 0) / sw * 100, 0) }))
+    .sort((x, y) => y.retorno_medio_por_janela_pct - x.retorno_medio_por_janela_pct).slice(0, 8) : [];
+  const parecidas = [...elig].sort((x, y) => dist[x] - dist[y]).slice(0, 3).map(j => ({
+    n: j + 1, periodo: janelas[j].periodo, regime: janelas[j].regime, similaridade_pct: rd(100 * Math.exp(-dist[j]), 0),
+    melhores: cands.map((c, i) => ({ id: c.id, ret_pct: rd(rets[i][j]) })).sort((x, y) => y.ret_pct - x.ret_pct).slice(0, 3) }));
+
+  return {
+    perCand: cands.map((c, i) => ({ pos: rets[i].filter(v => v > 0).length, worst: Math.min(...rets[i]) })),
+    estudo: {
+      janela_candles: W, total_janelas: cnt,
+      condicao_atual: { regime: f.regime, forca: f.forca, r2: rd(f.r2, 2), inclinacao_pct: rd(f.slope), variacao_pct: rd(f.change), er_medio: rd(f.er, 2), atr_pct_medio: rd(f.atr, 2) },
+      janelas, periodos_ruins: janelas.filter(w => w.periodo_ruim).map(w => w.n),
+      retorno_por_janela_pct: Object.fromEntries(cands.map((c, i) => [c.id, rets[i].map(v => rd(v))])),
+      por_regime, janelas_mais_parecidas: parecidas, previsao_por_semelhanca: previsao
+    }
+  };
+}
+
+function buildContext() {
+  const I = live.ind, K = live.K, r = (v, n = 4) => { v = +v; return Math.abs(v) > 0 && Math.abs(v) < .01 ? +v.toPrecision(4) : +v.toFixed(n); };
+  let estrutura = null;
+  if (state.data && state.data.reg) {
+    const { candles, first, reg } = state.data, n = candles.length - first;
+    estrutura = { inclinacao_pct: r((Math.exp(reg.b * (n - 1)) - 1) * 100, 2), r2: r(reg.r2, 2),
+      z_sigma: r((Math.log(candles[candles.length - 1].c) - (reg.a + reg.b * (n - 1))) / reg.sigma, 2),
+      largura_canal_2sigma_pct: r((Math.exp(2 * reg.sigma) - 1) * 100, 2) };
+  }
+
+  // Estado atual de cada setup, calculado com os candles ao vivo
+  const cl = K.map(k => k.c), n = K.length - 1, atrL = computeATR(K), erL = computeER(cl, ER_N), erNow = erL[n];
+  const stC = {}, emaC = {}, smaC = {}, mode = $('dir').value;
+  const stOf = m => stC[m] || (stC[m] = computeSuperTrend(K, atrL, m));
+  const emaOf = q => emaC[q] || (emaC[q] = emaArr(cl, q));
+  const smaOf = q => smaC[q] || (smaC[q] = computeSMA(cl, q));
+  const side = v => (v === 1 ? 'long' : v === -1 ? 'short' : 'fora');
+  aiCands = buildCandidates().map((c, i) => {
+    const S = stOf(c.mult), d = S.dir[n];
+    let reg = null, eff = d;
+    if (c.ema) { const e = emaOf(c.ema), m = smaOf(c.sma); reg = regimeAt(e, m, n); eff = applyMAFilter(S.dir, e, m, c.how)[n]; }
+    if ((mode === 'long' && eff === -1) || (mode === 'short' && eff === 1)) eff = 0;
+    return { ...c, id: 'S' + (i + 1), now: { d, reg, eff, stop: S.line[n] } };
+  });
+  const E = buildRegimeStudy(aiCands, K, atrL, erL);
+  const candidatos = aiCands.map((c, i) => {
+    const s = c.stats, b = c.base;
+    return {
+      id: c.id, atr: c.mult, ema: c.ema, sma: c.sma,
+      filtro: c.ema ? (c.how === 'strict' ? 'só opera com SuperTrend e médias de acordo' : 'filtra só a entrada; saída pelo SuperTrend') : 'sem filtro',
+      ops: s.n, acerto_pct: r(s.winRate, 1), retorno_pct: r(s.ret, 1), fator_lucro: r(s.pf, 2), drawdown_pct: r(s.dd, 1), media_por_op_pct: r(s.avg, 2),
+      metade1_pct: r(s.h1, 1), metade2_pct: r(s.h2, 1), ultimo_terco_pct: r(s.rec, 1),
+      em_tendencia: { ops: s.trend.n, retorno_pct: r(s.trend.ret, 1) }, em_lateral: { ops: s.side.n, retorno_pct: r(s.side.ret, 1) },
+      retorno_sem_filtro_pct: c.ema ? r(b.ret, 1) : null,
+      ...(E ? { janelas_positivas: `${E.perCand[i].pos}/${E.estudo.total_janelas}`, pior_janela_pct: r(E.perCand[i].worst, 1) } : {}),
+      agora: { sinal_supertrend: c.now.d === 1 ? 'alta' : 'baixa', regime_medias: c.ema ? side(c.now.reg) : null, posicao: side(c.now.eff),
+        stop_supertrend: r(c.now.stop), distancia_stop_pct: r(Math.abs(I.price - c.now.stop) / I.price * 100, 2) }
+    };
+  });
+
+  let pctTend = null;
+  if (state.data && state.data.er) {
+    const E = state.data.er.slice(state.data.first).filter(v => v != null);
+    pctTend = E.length ? r(E.filter(v => v >= ER_TREND).length / E.length * 100, 0) : null;
+  }
+  return {
+    ativo: SYMBOL, mercado: MARKETS[MARKET].short, tempo_grafico: live.tf, agora: new Date().toISOString(),
+    backtest: { periodo: [$('ini').value, $('fim').value], tempo_grafico: $('tf').value, direcao_permitida: mode, taxa_por_lado_pct: +$('fee').value || 0,
+      unidade: 'retornos em % compostos (reinveste o capital a cada operação), já com taxas; drawdown em % sobre o pico', regra_regime: 'ER 30 >= 0.30 é tendência; abaixo é lateral',
+      periodo_pct_do_tempo_em_tendencia: pctTend, filtro_aplicado_no_painel: state.ma.on ? { ema: state.ma.ema, sma: state.ma.sma } : null,
+      busca_de_medias_feita: !!state.maSearch },
+    candidatos,
+    estudo_de_regimes: E ? E.estudo : null,
+    mercado_agora: {
+      preco: r(I.price), eficiencia_er30: erNow == null ? null : r(erNow, 2), regime: erNow == null ? null : erNow >= ER_TREND ? 'tendência' : 'lateral',
+      indicadores: { rsi14: r(I.rsi, 1), ema20: r(I.ema20), ema50: r(I.ema50), macd_hist: r(I.macdHist), macd_hist_anterior: r(I.macdHistPrev),
+        bollinger_pctB: r(I.bbPct, 2), bollinger_largura_pct: r(I.bbWidth, 2), atr14: r(I.atr), atr14_pct: r(I.atrPct, 2),
+        volume_ultimo_fechado_vs_media20: r(I.volRatio, 2), variacao_24h_pct: r(I.chg24, 2) },
+      derivativos: live.deriv ? { funding_pct: r(live.deriv.funding, 4), mark: r(live.deriv.mark), open_interest_var_24h_pct: r(live.deriv.oiChg, 2), long_short_contas: live.deriv.ls } : null,
+      estrutura_periodo_analisado: estrutura
+    },
+    formato_candles: 't,o,h,l,c,volume (últimos 30, o último está em formação)',
+    candles: K.slice(-30).map(k => [k.t, r(k.o), r(k.h), r(k.l), r(k.c), r(k.v, 1)])
+  };
+}
+
+const setupLabel = c => (c ? (c.ema ? `ATR ${c.mult} · EMA ${c.ema} × SMA ${c.sma}` : `ATR ${c.mult} · sem filtro`) : 'setup não reconhecido');
+function setupCards(c) {
+  if (!c) return '';
+  const s = c.stats;
+  return `<div class="cards">
+    <div class="card"><small>Retorno no período</small><b class="${colorClass(s.ret)}">${signed(s.ret)}%</b></div>
+    <div class="card"><small>Fator de lucro</small><b>${s.pf >= 99 ? '∞' : fmt(s.pf)}</b></div>
+    <div class="card"><small>Drawdown</small><b class="neg">-${fmt(s.dd)}%</b></div>
+    <div class="card"><small>Operações · acerto</small><b>${s.n} · ${fmt(s.winRate, 0)}%</b></div></div>`;
+}
+function pickBlock(title, p) {
+  p = p || {};
+  const c = aiCands.find(x => x.id === p.id);
+  return `<h3>${title}</h3><p><b>${esc(setupLabel(c))}</b>${p.confianca ? ` · confiança ${esc(p.confianca)}` : ''}</p>${setupCards(c)}
+    <p>${esc(p.motivo)}</p>${p.o_que_muda_a_escolha ? `<p class="sub">O que mudaria a escolha: ${esc(p.o_que_muda_a_escolha)}</p>` : ''}
+    ${c ? `<button class="mini" data-ai-apply="${esc(c.id)}">Aplicar no backtest</button>` : ''}`;
+}
+
+function renderAI(a, model) {
+  const p = a.prob || {}, n = v => (+v || 0);
+  const list = x => Array.isArray(x) && x.length ? '<ul>' + x.map(i => `<li>${esc(i)}</li>`).join('') + '</ul>' : '<p class="sub">—</p>';
+  const lv = x => esc((x || []).join(' · ') || '—');
+  const idLabel = id => setupLabel(aiCands.find(c => c.id === id));
+  const labels = ids => (Array.isArray(ids) ? ids.map(i => esc(idLabel(i))).join(' · ') : '') || '—';
+  const cp = a.condicoes_parecidas || {}, mr = a.melhores_por_regime || {};
+  const regNames = { lateral: 'Lateralização', canal_de_alta: 'Canal de alta', canal_de_baixa: 'Canal de baixa' };
+  const regList = Object.keys(regNames).map(k => {
+    const x = mr[k] || {}, c = aiCands.find(q => q.id === x.id);
+    return `<li><b>${regNames[k]}</b>: ${c ? `<b>${esc(setupLabel(c))}</b>` : 'sem amostra suficiente'} — ${esc(x.motivo)}${x.evitar_ids && x.evitar_ids.length ? `<br><span class="sub">Evitar: ${labels(x.evitar_ids)}</span>` : ''}</li>`;
+  }).join('');
+  const badList = (a.periodos_ruins || []).map(p => `<li><b>${esc(p.periodo)}</b> (${esc(p.regime)}) — ${esc(p.o_que_aconteceu)}<br><span class="sub">Mais sofreram: ${labels(p.setups_que_sofreram)}</span></li>`).join('');
+  const simList = (cp.janelas || []).map(w => `<li><b>${esc(w.periodo)}</b> · ${esc(w.similaridade_pct)}% parecido · melhor: ${esc(idLabel(w.melhor_id))} — ${esc(w.resultado)}</li>`).join('');
+  const rank = (a.ranking_futuro || []).map(x => `<li><b>${esc(setupLabel(aiCands.find(c => c.id === x.id)))}</b> · nota ${esc(x.nota)}/10 · chance ${esc(x.chance_melhor_pct)}% — ${esc(x.comentario)}</li>`).join('');
+  $('aiOut').innerHTML = `
+    ${a.resposta_pergunta ? `<h3>Resposta à sua pergunta</h3><p>${esc(a.resposta_pergunta)}</p>` : ''}
+    ${pickBlock('Melhor setup no histórico', a.melhor_setup_historico)}
+    ${pickBlock('Provável melhor setup nas próximas operações', a.setup_provavel_futuro)}
+    <h3>Condições parecidas com o momento atual</h3>
+    <p>${cp.regime_atual ? `<b>${esc(cp.regime_atual)}</b>. ` : ''}${esc(cp.leitura)}</p>${simList ? '<ul>' + simList + '</ul>' : ''}${cp.conclusao ? `<p>${esc(cp.conclusao)}</p>` : ''}
+    <h3>Melhores setups por tipo de mercado</h3><ul>${regList}</ul>
+    <h3>Períodos ruins no backtest</h3>${badList ? '<ul>' + badList + '</ul>' : '<p class="sub">Nenhum período ruim identificado.</p>'}
+    <h3>Ranking para as próximas operações</h3>${rank ? '<ul>' + rank + '</ul>' : '<p class="sub">—</p>'}
+    <h3>Leitura de agora</h3><p>${esc(a.leitura_agora)}</p>
+    <h3>Alerta de sobreajuste</h3><p>${esc(a.alerta_sobreajuste)}</p>
+    <h3>Próximos movimentos</h3>
+    <div class="cards">
+      <div class="card"><small>Alta</small><b class="pos">${n(p.alta)}%</b></div>
+      <div class="card"><small>Lateral</small><b style="color:var(--amber)">${n(p.lateral)}%</b></div>
+      <div class="card"><small>Baixa</small><b class="neg">${n(p.baixa)}%</b></div>
+      <div class="card"><small>Viés · confiança</small><b>${esc(a.vies)} · ${esc(a.confianca)}</b></div>
+      <div class="card"><small>Horizonte</small><b>${esc(a.horizonte_candles)} candles</b></div>
+    </div>
+    <div class="bar"><i style="width:${n(p.alta)}%;background:var(--up)"></i><i style="width:${n(p.lateral)}%;background:var(--amber)"></i><i style="width:${n(p.baixa)}%;background:var(--down)"></i></div>
+    <p>${esc(a.resumo)}</p>
+    <h3>Níveis</h3><p>Suportes: ${lv(a.niveis && a.niveis.suportes)}<br>Resistências: ${lv(a.niveis && a.niveis.resistencias)}</p>
+    <h3>Cenários</h3>${(a.cenarios || []).map(c => `<p><b>${esc(c.nome)}</b> — ${esc(c.gatilho)}. Alvo ${esc(c.alvo)} · invalidação ${esc(c.invalidacao)}</p>`).join('')}
+    <h3>Divergências entre sinais</h3>${list(a.divergencias)}
+    <h3>Riscos</h3>${list(a.riscos)}
+    <div class="hint">Gerado às ${new Date().toLocaleTimeString('pt-BR')} · ${esc(model)} · ${aiCands.length} setups analisados</div>`;
+}
+
+async function askGemini() {
+  const key = $('key').value.trim(), model = $('model').value.trim(), out = $('aiOut'), ask = $('ask').value.trim();
+  if (!key) { out.innerHTML = '<p class="neg">Cole sua chave da API Gemini e clique em Salvar chave.</p>'; return; }
+  if (!live.ind || !state.data) { out.textContent = 'Aguarde os dados carregarem.'; return; }
+  $('btnAI').disabled = true;
+  try {
+    if (!state.maSearch) { out.textContent = 'Buscando as melhores médias antes de consultar…'; await searchMAs(); }
+    out.textContent = 'Consultando o Gemini…';
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: $('prompt').value + '\n\n' + FORMAT }] },
+        contents: [{ role: 'user', parts: [{ text: 'Dados:\n' + JSON.stringify(buildContext()) + (ask ? '\n\nPergunta do trader: ' + ask : '') }] }],
+        generationConfig: { temperature: .3, responseMimeType: 'application/json' }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error((data.error && data.error.message) || 'HTTP ' + res.status);
+    const text = (data.candidates?.[0]?.content?.parts || []).map(x => x.text || '').join('');
+    try { renderAI(JSON.parse(text.replace(/```json|```/g, '').trim()), model); }
+    catch { out.innerHTML = '<p class="sub">A resposta não veio em JSON; texto bruto:</p><p>' + esc(text) + '</p>'; }
+  } catch (e) {
+    out.innerHTML = `<p class="neg">Erro: ${esc(e.message)}</p>`;
+  } finally { $('btnAI').disabled = false; }
+}
+
+/* ============ FILTRO DE MÉDIAS E BUSCA ============ */
+const setMaMessage = text => { $('maMsg').textContent = text; };
+
+/** Opções da busca de médias gravadas no navegador (localStorage): voltam do jeito que foram digitadas. */
+const MA_OPTS_KEY = 'zec_ma_opts_v7';
+const MA_OPT_IDS = ['maEmaList', 'maSmaList', 'maGoal', 'maMin', 'maStab', 'lsN', 'lsSeq', 'lsRef', 'wfIdx', 'wfWin', 'wfSeq', 'wfX', 'wfY', 'wfMode', 'wfLim', 'wfMin'];
+function saveMAOpts() { store.set(MA_OPTS_KEY, JSON.stringify(Object.fromEntries(MA_OPT_IDS.map(id => [id, $(id).value])))); }
+function loadMAOpts() {
+  let o = {};
+  try { o = JSON.parse(store.get(MA_OPTS_KEY, '{}')) || {}; } catch { return; }
+  MA_OPT_IDS.forEach(id => {
+    const el = $(id), v = o[id];
+    if (v == null || v === '') return;
+    const prev = el.value; el.value = v;
+    if (el.tagName === 'SELECT' && el.value !== String(v)) el.value = prev;   // valor que não existe mais na lista
+  });
+}
+
+function clearSearch() { state.maSearch = null; $('maRes').innerHTML = ''; $('maTxt').innerHTML = ''; $('wfRes').innerHTML = ''; $('wfTxt').innerHTML = ''; $('wfMsg').textContent = ''; }
+
+function updateMALegend() {
+  const on = state.ma.on;
+  $('legMA').innerHTML = on ? `<i style="background:var(--sky)"></i>EMA ${state.ma.ema} &nbsp; <i style="background:var(--moss)"></i>SMA ${state.ma.sma}` : '';
+  $('btnMaAdd').textContent = on ? 'Remover filtro do backtest' : 'Adicionar filtro ao backtest';
+  $('btnMaAdd').classList.toggle('ma-on', on);
+}
+
+/** Lê EMA e SMA dos campos; devolve null (com aviso) se forem inválidas. */
+function readMAInputs() {
+  const ema = Math.round(+$('maEma').value), sma = Math.round(+$('maSma').value);
+  if (!(ema >= 2 && ema <= 300 && sma >= 2 && sma <= 300)) { setMaMessage('Use períodos de 2 a 300.'); return null; }
+  if (ema === sma) { setMaMessage('EMA e SMA com o mesmo período nunca se separam. Use períodos diferentes.'); return null; }
+  return { ema, sma };
+}
+
+function applyMA(on) {
+  const v = on ? readMAInputs() : { ema: state.ma.ema, sma: state.ma.sma };
+  if (!v) return;
+  state.ma = { on, ema: v.ema, sma: v.sma, how: $('maHow').value };
+  setMaMessage('');
+  if (state.data) runAnalysis(); else updateMALegend();
+  if (live.K.length) renderLive();
+}
+
+function parsePeriods(text) {
+  return [...new Set(text.split(/[^0-9]+/).map(Number).filter(n => n >= 2 && n <= 300))];
+}
+
+/** Testa cada par EMA × SMA com todos os multiplicadores de ATR e ordena pelo objetivo escolhido. */
+async function searchMAs() {
+  if (!state.data) return setMaMessage('Carregue os dados primeiro (botão Analisar).');
+  const emas = parsePeriods($('maEmaList').value), smas = parsePeriods($('maSmaList').value);
+  if (!emas.length || !smas.length) return setMaMessage('Informe ao menos uma EMA e uma SMA (2 a 300), separadas por vírgula.');
+  const pairs = emas.flatMap(e => smas.filter(s => s !== e).map(s => [e, s]));
+  const total = pairs.length * MULTIPLIERS.length;
+  if (total > 4000) return setMaMessage(`Combinações demais (${total}). Reduza as listas para no máximo 4000.`);
+
+  const { candles: K, first } = state.data, how = $('maHow').value;
+  const mode = $('dir').value, fee = +$('fee').value || 0;
+  const goal = $('maGoal').value, minOps = Math.max(1, +$('maMin').value || 1);
+  const closes = K.map(k => k.c);
+  const emaC = new Map(), smaC = new Map();
+  const getE = n => emaC.get(n) || (emaC.set(n, emaArr(closes, n)), emaC.get(n));
+  const getS = n => smaC.get(n) || (smaC.set(n, computeSMA(closes, n)), smaC.get(n));
+  const score = s => goal === 'pf' ? s.pf : goal === 'ratio' ? s.ret / Math.max(s.dd, 1) : s.ret;
+
+  $('btnMaSearch').disabled = true; $('maRes').innerHTML = ''; $('maTxt').innerHTML = '';
+  const out = [];
+  let done = 0;
+  for (const [e, m] of pairs) {
+    const ee = getE(e), ss = getS(m);
+    state.results.forEach(r => {
+      const trades = runBacktest(K, applyMAFilter(r.st.dir, ee, ss, how), mode, fee, first);
+      const stats = enrichStats(computeStats(trades, K, first), trades);
+      out.push({ ema: e, sma: m, mult: r.mult, stats, base: r.base, score: score(stats) });
+    });
+    done += MULTIPLIERS.length;
+    setMaMessage(`Testando médias… ${Math.round(done / total * 100)}%`);
+    await new Promise(res => setTimeout(res, 0));    // deixa a tela respirar
+  }
+  $('btnMaSearch').disabled = false;
+
+  const stab = $('maStab').value === 'stab';
+  const emaS = [...emas].sort((a, b) => a - b), smaS = [...smas].sort((a, b) => a - b);
+  const byKey = new Map(out.map(x => [`${x.ema}|${x.sma}|${x.mult}`, x]));
+  out.forEach(x => {
+    const ei = emaS.indexOf(x.ema), si = smaS.indexOf(x.sma), mj = MULTIPLIERS.indexOf(x.mult);
+    const nbs = [[ei - 1, si, mj], [ei + 1, si, mj], [ei, si - 1, mj], [ei, si + 1, mj], [ei, si, mj - 1], [ei, si, mj + 1]]
+      .map(([a, b, c]) => byKey.get(`${emaS[a]}|${smaS[b]}|${MULTIPLIERS[c]}`)).filter(Boolean);
+    x.nb = nbs.length ? nbs.reduce((t, n) => t + n.score, 0) / nbs.length : x.score;   // média do objetivo nos vizinhos
+    x.rank = stab ? (x.score + x.nb) / 2 : x.score;
+  });
+  const valid = out.filter(x => x.stats.n >= minOps).sort((a, b) => b.rank - a.rank);
+  if (!valid.length) { setMaMessage(`Nenhuma combinação chegou a ${minOps} operações. Reduza o mínimo ou amplie o período.`); return; }
+  state.maSearch = { top: valid.slice(0, 12), total, valid: valid.length, params: { tf: state.data.tf, mode, fee, how, goal, minOps, stab } };
+  setMaMessage('');
+  renderMASearch();
+}
+
+/* ============ ÍNDICE DE PERDA (v10) ============ */
+const meanOf = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+
+/** Métricas das perdas (%, em positivo): média, mediana, maior, média das últimas N, maior sequência e sequência atual. */
+function lossInfo(trades, N) {
+  const L = trades.filter(t => t.ret < 0).map(t => -t.ret), so = [...L].sort((a, b) => a - b);
+  let run = 0, maxRun = 0;
+  trades.forEach(t => { run = t.ret < 0 ? run + 1 : 0; maxRun = Math.max(maxRun, run); });
+  return { n: L.length, avg: meanOf(L), med: so.length ? so[Math.floor((so.length - 1) / 2)] : 0, max: so.length ? so[so.length - 1] : 0, last: meanOf(L.slice(-N)), maxRun, run };
+}
+
+/** Grupos de perdas seguidas com pelo menos minLen operações. */
+function lossStreaks(trades, minLen) {
+  const out = []; let cur = [];
+  const flush = () => { if (cur.length >= minLen) out.push(cur); cur = []; };
+  trades.forEach(t => (t.ret < 0 ? cur.push(t) : flush()));
+  flush();
+  return out;
+}
+
+/** Resultado do ATR selecionado agrupado por semana (segunda a domingo) e por mês, pela data de encerramento. */
+function renderPeriods() {
+  if (!state.results || !state.data) return;
+  const K = state.data.candles, sel = state.results[state.selected];
+  const wk = ms => { const x = new Date(ms), dow = (x.getUTCDay() + 6) % 7; return Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate() - dow); };
+  const build = keyOf => {
+    const m = new Map();
+    sel.trades.forEach(x => { const k = keyOf(K[x.xi].t); if (!m.has(k)) m.set(k, []); m.get(k).push(x); });
+    return [...m].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, g]) => ({
+      k, n: g.length, win: g.filter(x => x.ret > 0).length / g.length * 100,
+      ret: (g.reduce((p, x) => p * (1 + x.ret / 100), 1) - 1) * 100, loss: meanOf(g.filter(x => x.ret < 0).map(x => -x.ret))
+    }));
+  };
+  const weeks = build(ms => new Date(wk(ms)).toISOString().slice(0, 10)), months = build(ms => new Date(ms).toISOString().slice(0, 7));
+  const table = (id, rows) => {
+    $(id).innerHTML = '<tr><th>Período</th><th>Ops</th><th>Acerto</th><th>Retorno</th><th>Perda média</th></tr>' +
+      rows.map(r => `<tr><td>${r.k}</td><td>${r.n}</td><td>${fmt(r.win, 0)}%</td><td><span class="${colorClass(r.ret)}">${signed(r.ret)}%</span></td><td>${r.loss ? '-' + fmt(r.loss) + '%' : '—'}</td></tr>`).join('');
+  };
+  table('pdWeek', weeks); table('pdMonth', months);
+  const sum = (rows, nome) => {
+    if (!rows.length) return '';
+    const pos = rows.filter(r => r.ret > 0).length, hi = rows.reduce((a, b) => (b.ret > a.ret ? b : a)), lo = rows.reduce((a, b) => (b.ret < a.ret ? b : a));
+    return `${nome}: ${pos} de ${rows.length} positivos (${fmt(pos / rows.length * 100, 0)}%); melhor ${hi.k} (${signed(hi.ret)}%), pior ${lo.k} (${signed(lo.ret)}%).`;
+  };
+  $('pdTxt').innerHTML = weeks.length ? `<p><b>ATR ${sel.mult}${state.ma.on ? ` · EMA ${state.ma.ema} × SMA ${state.ma.sma}` : ' · sem filtro'}</b>. ${sum(weeks, 'Semanas')} ${sum(months, 'Meses')}</p>` : '<p>Nenhuma operação encerrada neste ATR no período.</p>';
+}
+
+function renderLoss() {
+  if (!state.results || !state.data) return;
+  renderPeriods();
+  const N = Math.max(1, +$('lsN').value || 5), minSeq = Math.max(2, +$('lsSeq').value || 4), manual = parseFloat($('lsRef').value);
+  const { candles: K, atr } = state.data, li = K.length - 1;
+  const stopPct = m => m * atr[li] / K[li].c * 100;          // perda esperada ≈ distância do stop (ATR × multiplicador)
+  const ref = L => (manual > 0 ? manual : L.avg), sel = state.results[state.selected];
+  const rows = state.results.map(r => ({ r, L: lossInfo(r.trades, N) }));
+  $('lsRes').innerHTML = '<tr><th>ATR ×</th><th>Perdas</th><th>Perda média</th><th>Mediana</th><th>Maior</th><th>Últimas N</th><th>Índice</th><th>Maior seq.</th><th>Seq. atual</th><th>Stop atual</th></tr>' +
+    rows.map(({ r, L }) => {
+      const idx = ref(L) ? L.last / ref(L) : 0, st = idx >= 2 ? ' class="neg"' : idx >= 1.3 ? ' style="color:#e0b44c"' : ' class="pos"';
+      return `<tr class="${r === sel ? 'best' : ''}"><td style="color:${r.color}">${r.mult}</td><td>${L.n}</td><td>-${fmt(L.avg)}%</td><td>-${fmt(L.med)}%</td><td class="neg">-${fmt(L.max)}%</td><td>-${fmt(L.last)}%</td><td${L.n ? st : ''}>${L.n ? fmt(idx) + '×' : '—'}</td><td>${L.maxRun}</td><td${L.run >= minSeq ? ' class="neg"' : ''}>${L.run}</td><td>${fmt(stopPct(r.mult))}%</td></tr>`;
+    }).join('');
+
+  const Ls = lossInfo(sel.trades, N), rf = ref(Ls), ev = lossStreaks(sel.trades, minSeq), idx = rf ? Ls.last / rf : 0;
+  const d = i => iso(new Date(K[i].t)).slice(5, 16).replace('T', ' ');
+  $('lsSeqRes').innerHTML = ev.length ? '<tr><th>Período</th><th>Perdas</th><th>Lados</th><th>Perda total</th><th>Média</th><th>× referência</th></tr>' +
+    ev.map(g => {
+      const tot = (g.reduce((p, t) => p * (1 + t.ret / 100), 1) - 1) * 100, av = -meanOf(g.map(t => t.ret));
+      return `<tr><td>${d(g[0].ei)} → ${d(g[g.length - 1].xi)}</td><td>${g.length}</td><td>${g.map(t => (t.side === 1 ? 'L' : 'S')).join(' ')}</td><td class="neg">${fmt(tot)}%</td><td>-${fmt(av)}%</td><td>${rf ? fmt(av / rf) + '×' : '—'}</td></tr>`;
+    }).join('') : '';
+  $('lsTxt').innerHTML = Ls.n
+    ? `<p>No <b>ATR ${sel.mult}${state.ma.on ? ` · EMA ${state.ma.ema} × SMA ${state.ma.sma}` : ' · sem filtro'}</b>, a perda média por operação perdedora é <b>-${fmt(Ls.avg)}%</b> (mediana -${fmt(Ls.med)}%, maior -${fmt(Ls.max)}%). As últimas ${Math.min(N, Ls.n)} perdas somam média de -${fmt(Ls.last)}%: índice <b>${fmt(idx)}×</b>${manual > 0 ? ` sobre a referência de ${fmt(manual)}%` : ' sobre a média do período'}. O stop atual (ATR × multiplicador) está em ${fmt(stopPct(sel.mult))}% do preço, uma perda esperada que sobe antes de as perdas realizadas subirem.</p>` +
+      `<p>${ev.length ? `Houve ${ev.length} sequência(s) de ${minSeq} ou mais perdas seguidas; a maior teve ${Ls.maxRun}.` : `Não houve sequência de ${minSeq} perdas seguidas.`} Sequência atual: ${Ls.run}.</p>`
+    : '<p>Nenhuma perda neste ATR no período.</p>';
+}
+
+/* ============ WALK-FORWARD (v8) ============ */
+const setWfMessage = text => { $('wfMsg').textContent = text; };
+
+/** Calibra numa janela passada, opera a janela seguinte (fora da amostra) e repete. Compara com um setup fixo. */
+async function runWalkForward() {
+  if (!state.data) return setWfMessage('Carregue os dados primeiro (botão Analisar).');
+  const X = Math.round(+$('wfX').value), Y = Math.round(+$('wfY').value);
+  if (!(X >= 3 && Y >= 1)) return setWfMessage('Use calibração de 3 dias ou mais e operação de 1 dia ou mais.');
+  const emas = parsePeriods($('maEmaList').value), smas = parsePeriods($('maSmaList').value);
+  const { candles: K, first, tf } = state.data;
+  const perDay = 864e5 / INTERVAL_MS[tf], Xc = Math.round(X * perDay), Yc = Math.max(1, Math.round(Y * perDay));
+  if (first + Xc + Yc > K.length - 1) return setWfMessage('Período curto demais para esses prazos. Amplie as datas (ex.: 90 dias) ou reduza a calibração.');
+  const mode = $('dir').value, fee = +$('fee').value || 0, how = $('maHow').value, goal = $('maGoal').value;
+  const minOps = Math.max(1, +$('wfMin').value || 1), wm = $('wfMode').value, trig = wm !== 'always', lim = +$('wfLim').value || 0;
+  const lsN = Math.max(1, +$('lsN').value || 5), seqN = Math.max(2, +$('wfSeq').value || 4), idxLim = +$('wfIdx').value || 2, manual = parseFloat($('lsRef').value);
+  const winTr = (c, a, b) => { const Ks = K.slice(0, b); return runBacktest(Ks, c.dir.slice(0, b), mode, fee, a); };
+  const closes = K.map(k => k.c);
+  const score = s => goal === 'pf' ? s.pf : goal === 'ratio' ? s.ret / Math.max(s.dd, 1) : s.ret;
+
+  const cands = [], eC = new Map(), sC = new Map();
+  const getE = n => eC.get(n) || (eC.set(n, emaArr(closes, n)), eC.get(n));
+  const getS = n => sC.get(n) || (sC.set(n, computeSMA(closes, n)), sC.get(n));
+  state.results.forEach(r => {
+    cands.push({ mult: r.mult, ema: null, sma: null, dir: r.st.dir });
+    emas.forEach(e => smas.forEach(m => { if (e !== m) cands.push({ mult: r.mult, ema: e, sma: m, dir: applyMAFilter(r.st.dir, getE(e), getS(m), how) }); }));
+  });
+  const key = c => `${c.mult}|${c.ema}|${c.sma}`;
+  const label = c => `ATR ${c.mult}` + (c.ema ? ` · EMA ${c.ema} × SMA ${c.sma}` : ' · sem filtro');
+  const emaS = [...emas].sort((a, b) => a - b), smaS = [...smas].sort((a, b) => a - b), idx = new Map(cands.map((c, i) => [key(c), i]));
+  cands.forEach(c => {   // vizinhos: ATR de cima/baixo e, com filtro, médias vizinhas da lista
+    const j = MULTIPLIERS.indexOf(c.mult), ei = emaS.indexOf(c.ema), si = smaS.indexOf(c.sma);
+    const ks = [[c.ema, c.sma, MULTIPLIERS[j - 1]], [c.ema, c.sma, MULTIPLIERS[j + 1]]];
+    if (c.ema) ks.push([emaS[ei - 1], c.sma, c.mult], [emaS[ei + 1], c.sma, c.mult], [c.ema, smaS[si - 1], c.mult], [c.ema, smaS[si + 1], c.mult]);
+    c.nb = ks.map(([e, m, x]) => idx.get(`${x}|${e}|${m}`)).filter(v => v != null);
+  });
+  const evalWin = (c, a, b) => { const Ks = K.slice(0, b); return computeStats(runBacktest(Ks, c.dir.slice(0, b), mode, fee, a), Ks, a); };
+  const pick = (a, b) => {
+    const st = cands.map(c => evalWin(c, a, b)), sc = st.map(score);
+    const rk = $('maStab').value === 'stab' ? sc.map((v, i) => { const n = cands[i].nb; return n.length ? (v + n.reduce((t, j) => t + sc[j], 0) / n.length) / 2 : v; }) : sc;
+    let bi = -1;
+    st.forEach((s, i) => { if (s.n >= minOps && (bi < 0 || rk[i] > rk[bi])) bi = i; });
+    return bi < 0 ? null : { c: cands[bi], s: st[bi], sc: rk[bi] };
+  };
+
+  $('btnWF').disabled = true; $('wfRes').innerHTML = ''; $('wfTxt').innerHTML = '';
+  const winN = Math.max(2, +$('wfWin').value || 10), end = K.length - 1, t0 = first + Xc;
+  const segFrom = trs => ({ ret: (trs.reduce((p, x) => p * (1 + x.ret / 100), 1) - 1) * 100, n: trs.length });
+  const refOf = (c, a, b) => (manual > 0 ? manual : lossInfo(winTr(c, a, b), lsN).avg);
+  let refLoss = 0;
+  /** Primeiro gatilho, operação por operação encerrada, desde que o setup atual entrou. */
+  const fire = tr => {
+    let run = 0; const L = [];
+    for (let i = 0; i < tr.length; i++) {
+      const x = tr[i]; if (x.open) break;
+      run = x.ret < 0 ? run + 1 : 0; if (x.ret < 0) L.push(-x.ret);
+      if (wm === 'seq' && run >= seqN) return { i, why: `${seqN} perdas seguidas` };
+      if (wm === 'trigger' && i + 1 >= winN) {
+        const w = tr.slice(i + 1 - winN, i + 1).filter(y => y.ret > 0).length / winN * 100;
+        if (w <= lim) return { i, why: `acerto ${fmt(w, 0)}% nas últimas ${winN}` };
+      }
+      if (wm === 'loss' && x.ret < 0 && L.length >= 2) {
+        const ix = refLoss ? meanOf(L.slice(-lsN)) / refLoss : 0;
+        if (ix >= idxLim) return { i, why: `índice de perda ${fmt(ix)}×` };
+      }
+    }
+    return null;
+  };
+
+  const rows = [];
+  let t = t0, cur = null, fixed = null, fxTr = [], wf = 1, fx = 1, sw = 0, why = 'calibração inicial';
+  while (t + 1 < end && rows.length < 300) {
+    const a = t - Xc, best = pick(a, t);
+    let switched = false;
+    if (!cur) {
+      if (best) { cur = fixed = best.c; refLoss = refOf(cur, a, t); fxTr = runBacktest(K, fixed.dir, mode, fee, t); } else why = 'sem setup com operações suficientes';
+    } else if (best && key(best.c) !== key(cur)) { cur = best.c; refLoss = refOf(cur, a, t); switched = true; sw++; }
+    let e, seg = null, fxs = null, next;
+    if (!cur) { e = Math.min(t + Yc, end); next = 'tentando de novo'; }
+    else if (wm === 'always') { e = Math.min(t + Yc, end); seg = evalWin(cur, t, e); next = 'nova rodada'; }
+    else {
+      const tr = runBacktest(K, cur.dir, mode, fee, t), f = fire(tr);
+      e = f ? tr[f.i].xi : end;
+      seg = segFrom(f ? tr.slice(0, f.i + 1) : tr);
+      next = f ? f.why : 'fim do período';
+    }
+    if (e <= t) e = t + 1;
+    fxs = fixed ? segFrom(fxTr.filter(x => x.xi > t && x.xi <= e)) : null;   // mesmas operações do fixo, só repartidas por rodada
+    wf *= 1 + (seg ? seg.ret : 0) / 100; fx *= 1 + (fxs ? fxs.ret : 0) / 100;
+    rows.push({ t0: K[t].t, t1: K[wm === 'always' ? e - 1 : e].t, c: cur, cal: cur ? evalWin(cur, a, t) : null, oos: seg, fxo: fxs, switched, why });
+    why = `recalibrou: ${next}`;
+    t = e;
+    setWfMessage(`Rodando… ${Math.round((t - t0) / (end - t0) * 100)}%`);
+    await new Promise(res => setTimeout(res, 0));
+  }
+  $('btnWF').disabled = false; setWfMessage('');
+  if (!rows.length) return setWfMessage('Nenhuma rodada possível. Amplie o período.');
+
+  const d = t => new Date(t).toISOString().slice(5, 13).replace('T', ' ') + 'h', R = v => (v == null ? '—' : `<span class="${colorClass(v)}">${signed(v)}%</span>`);
+  $('wfRes').innerHTML = '<tr><th>Período (UTC)</th><th>Setup usado</th><th>Calibração</th><th>Depois</th><th>Ops</th><th>Fixo</th><th>O que houve</th></tr>' +
+    rows.map(r => `<tr><td>${d(r.t0)} → ${d(r.t1)}</td><td>${r.c ? label(r.c) : '—'}${r.switched ? '<span class="tag">trocou</span>' : ''}</td><td>${R(r.cal && r.cal.ret)}</td><td>${R(r.oos && r.oos.ret)}</td><td>${r.oos ? r.oos.n : '—'}</td><td>${R(r.fxo && r.fxo.ret)}</td><td>${esc(r.why)}</td></tr>`).join('') +
+    `<tr class="best"><td><b>Total</b></td><td>${sw} troca(s) em ${rows.length} rodadas</td><td></td><td>${R((wf - 1) * 100)}</td><td>${rows.reduce((n, r) => n + (r.oos ? r.oos.n : 0), 0)}</td><td>${R(segFrom(fxTr).ret)}</td><td>retorno composto</td></tr>`;
+  const W = (wf - 1) * 100, F = segFrom(fxTr).ret, pos = rows.filter(r => r.oos && r.oos.ret > 0).length;
+  const modeName = { always: 'toda rodada', trigger: `acerto ≤ ${lim}% nas últimas ${winN}`, loss: `índice de perda ≥ ${idxLim}×`, seq: `${seqN} perdas seguidas` }[wm];
+  $('wfTxt').innerHTML =
+    `<p>Recalibrando (${modeName}, escolha por ${$('maStab').value === 'stab' ? 'estabilidade' : 'pico'}) o resultado foi <b class="${colorClass(W)}">${signed(W)}%</b>; com o setup fixo da primeira calibração (${fixed ? label(fixed) : '—'}) foi <b class="${colorClass(F)}">${signed(F)}%</b>. ${W > F ? 'Neste teste, recalibrar ganhou do fixo.' : 'Neste teste, recalibrar não ganhou do fixo.'} Rodadas positivas fora da amostra: ${pos} de ${rows.length}.</p>` +
+    `<p>${rows.length < 8 ? 'Atenção: poucas rodadas, então a conclusão é fraca. Carregue um período maior.' : 'Compare também com outras janelas e limites para ver se a conclusão se repete; se mudar a cada teste, é sorte.'} ${wm === 'always' ? 'Posições abertas são encerradas no fim de cada rodada, o que simplifica um pouco o resultado.' : 'Cada rodada termina na operação que disparou o gatilho e a recalibração usa os dias anteriores a esse momento.'}</p>`;
+}
+
+function renderMASearch() {
+  const S = state.maSearch, R = state.results;
+  const head = '<tr><th>#</th><th>EMA</th><th>SMA</th><th>ATR ×</th><th>Ops</th><th>Acerto</th><th>Retorno %</th><th>Sem filtro %</th><th>Fator lucro</th><th>Drawdown</th><th>Média vizinhos</th><th>1ª metade</th><th>2ª metade</th><th>Últ. terço</th><th></th></tr>';
+  $('maRes').innerHTML = head + S.top.map((x, i) => {
+    const s = x.stats;
+    return `<tr class="${i === 0 ? 'best' : ''}"><td>${i + 1}${i === 0 ? '<span class="tag">melhor</span>' : ''}</td>
+      <td style="color:var(--sky)">${x.ema}</td><td style="color:var(--moss)">${x.sma}</td><td>${x.mult}</td>
+      <td>${s.n}</td><td>${fmt(s.winRate, 1)}%</td><td class="${colorClass(s.ret)}">${signed(s.ret)}%</td>
+      <td class="${colorClass(x.base.ret)}">${signed(x.base.ret)}%</td><td>${s.pf >= 99 ? '∞' : fmt(s.pf)}</td><td class="neg">-${fmt(s.dd)}%</td><td>${S.params.goal === 'ret' ? signed(x.nb) + '%' : fmt(x.nb)}</td>
+      <td class="${colorClass(s.h1)}">${signed(s.h1)}%</td><td class="${colorClass(s.h2)}">${signed(s.h2)}%</td><td class="${colorClass(s.rec)}">${signed(s.rec)}%</td>
+      <td><button class="mini" data-use="${i}">Usar</button></td></tr>`;
+  }).join('');
+
+  const T = S.top[0], robust = T.stats.h1 > 0 && T.stats.h2 > 0;
+  const noFilter = R.reduce((a, r) => (r.base.ret > a.base.ret ? r : a), R[0]);   // melhor ATR sem filtro
+  $('maTxt').innerHTML =
+    `<p>Foram testadas ${S.total} combinações (${S.valid} com ${S.params.minOps} operações ou mais${S.params.stab ? ', ordenadas por estabilidade' : ''}). A melhor foi <b>EMA ${T.ema} × SMA ${T.sma}</b> com <b>ATR ${T.mult}</b>: <span class="${colorClass(T.stats.ret)}">${signed(T.stats.ret)}%</span> em ${T.stats.n} operações, contra ${signed(noFilter.base.ret)}% do melhor ATR sem filtro (ATR ${noFilter.mult}).</p>` +
+    `<p>${robust ? 'O retorno aparece nas duas metades do período, um sinal um pouco mais confiável.' : 'Atenção: o retorno não aparece nas duas metades do período. Esse resultado pode ser sorte do trecho testado.'} Quem fica no topo de uma busca costuma estar ajustado ao passado; prefira médias vizinhas que também vão bem, e teste outros períodos antes de mexer no BotGem. Para o Gemini opinar sobre qual setup tende a ir melhor daqui para frente, use "Analisar agora" na seção do Gemini.</p>`;
+}
+
+/** Aplica um setup (ATR + médias ou só ATR): ajusta o filtro, seleciona o ATR e mostra o resultado. */
+function applySetup(c) {
+  if (c.ema) { $('maEma').value = c.ema; $('maSma').value = c.sma; if (c.how) $('maHow').value = c.how; applyMA(true); }
+  else applyMA(false);
+  const j = state.results.findIndex(r => r.mult === c.mult);
+  if (j >= 0) { state.selected = j; renderTabs(); renderTrades(); drawPrice(); renderLoss(); }
+  $('rt').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function useMARow(i) {
+  const x = state.maSearch && state.maSearch.top[i];
+  if (x) applySetup({ ema: x.ema, sma: x.sma, mult: x.mult, how: state.maSearch.params.how });
+}
+
+/* ============ EVENTOS E INICIALIZAÇÃO ============ */
+function bindEvents() {
+  $('btnRun').addEventListener('click', loadData);
+  // Mudanças de data ou tempo gráfico exigem novos candles; as demais só recalculam.
+  ['ini', 'fim', 'tf'].forEach(id => $(id).addEventListener('change', loadData));
+  ['dir', 'fee'].forEach(id => $(id).addEventListener('change', () => { clearSearch(); if (state.data) runAnalysis(); }));
+  // Troca de ativo ou de mercado: recarrega candles, tempo real e derivativos.
+  const changeAsset = () => {
+    const prev = MARKET; syncAsset();
+    if (MARKET !== prev) { $('dir').value = MARKET === 'spot' ? 'long' : 'both'; $('fee').value = MARKET === 'spot' ? '0.1' : '0.05'; }
+    live.deriv = null; loadDeriv(); startLive(); loadData();
+  };
+  ['sym', 'mkt'].forEach(id => $(id).addEventListener('change', changeAsset));
+
+  $('tabs').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-i]');
+    if (!btn) return;
+    state.selected = +btn.dataset.i;
+    renderTabs(); renderTrades(); drawPrice(); renderLoss();
+  });
+
+  $('btnLog').addEventListener('click', e => {
+    state.logScale = !state.logScale;
+    e.currentTarget.classList.toggle('on', state.logScale);
+    e.currentTarget.setAttribute('aria-pressed', state.logScale);
+    drawPrice();
+  });
+  $('btnReset').addEventListener('click', () => state.data && resetView());
+
+  $('btnMaAdd').addEventListener('click', () => applyMA(!state.ma.on));
+  $('btnMaSearch').addEventListener('click', searchMAs);
+  $('btnWF').addEventListener('click', runWalkForward);
+  ['lsN', 'lsSeq', 'lsRef'].forEach(id => $(id).addEventListener('input', renderLoss));
+  MA_OPT_IDS.forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, saveMAOpts)));
+  ['maEma', 'maSma'].forEach(id => $(id).addEventListener('change', () => { if (state.ma.on) applyMA(true); }));
+  $('maHow').addEventListener('change', () => { clearSearch(); if (state.ma.on) applyMA(true); });
+  $('aiOut').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ai-apply]');
+    const c = b && aiCands.find(x => x.id === b.dataset.aiApply);
+    if (c && state.data) applySetup(c);
+  });
+  $('maRes').addEventListener('click', e => { const b = e.target.closest('button[data-use]'); if (b) useMARow(+b.dataset.use); });
+
+  setupGestures($('cp'));
+  window.addEventListener('resize', () => { drawPrice(); drawEquity(); });
+}
+
+function init() {
+  syncAsset();
+  $('fim').value = iso(new Date());
+  $('ini').value = iso(new Date(Date.now() - 90 * 864e5));
+  loadMAOpts();
+  bindEvents();
+  updateMALegend();
+  $('key').value = store.get('zec_gemini_key');
+  $('model').value = store.get('zec_gemini_model', 'gemini-2.5-flash');
+  $('prompt').value = store.get('zec_prompt_v8', DEFAULT_PROMPT);
+  $('btnKey').addEventListener('click', () => {
+    store.set('zec_gemini_key', $('key').value.trim()); store.set('zec_gemini_model', $('model').value.trim());
+    $('btnKey').textContent = 'Salvo ✓'; setTimeout(() => { $('btnKey').textContent = 'Salvar chave'; }, 1500);
+  });
+  $('prompt').addEventListener('input', () => store.set('zec_prompt_v8', $('prompt').value));
+  $('btnPromptReset').addEventListener('click', () => { $('prompt').value = DEFAULT_PROMPT; store.set('zec_prompt_v8', DEFAULT_PROMPT); });
+  $('btnAI').addEventListener('click', askGemini);
+  $('tf').addEventListener('change', startLive);
+  startLive(); loadDeriv();
+  setInterval(loadDeriv, 60000);
+  setInterval(() => { if (live.K.length) renderLive(); }, 2000);
+  loadData();
+}
+init();
+</script>
+</body>
+</html>
